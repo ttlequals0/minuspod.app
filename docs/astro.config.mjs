@@ -58,6 +58,7 @@ export const SIDEBAR = collapseGroups(presentPages([
       { slug: 'system-one', label: 'System One' },
       { slug: 'transcription', label: 'Transcription' },
       { slug: 'transcription-openvino', label: 'Intel GPU transcription (OpenVINO)' },
+      { slug: 'amd-whisper', label: 'AMD GPU transcription (ROCm)' },
       { slug: 'failover', label: 'Failover' },
     ],
   },
