@@ -32,6 +32,7 @@ export const SIDEBAR = collapseGroups(presentPages([
     items: [
       { link: '/', label: 'Overview' },
       { slug: 'installation', label: 'Installation' },
+      { slug: 'docker-desktop', label: 'Docker Desktop' },
       { slug: 'environment-variables', label: 'Environment variables' },
       { slug: 'feeds-and-usage', label: 'Finding feeds and usage' },
       { slug: 'web-interface', label: 'Web interface' },
