@@ -126,6 +126,9 @@ export function pagePath(root, file) {
 // JSONC: drop comments outside strings
 const stripJsonc = (text) => text.replace(/("(?:\\.|[^"\\])*")|\/\/[^\n]*|\/\*[\s\S]*?\*\//g, (m, str) => str ?? '');
 
+// a robots meta tag carrying noindex, whatever the attribute order or quoting
+const NOINDEX_RE = /<meta\s(?=[^>]*\bname=["']robots["'])[^>]*\bcontent=["'][^"']*noindex/i;
+
 const locsIn = (xml) => new Set([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]));
 
 // every run_worker_first exclusion must still match something at the top of the dist
@@ -154,10 +157,14 @@ export function agentProblems(distDir, origin, hosts = new Map()) {
   if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) problems.push('agent: robots.txt lacks the Sitemap line');
   if (!/^Content-Signal: /m.test(robots)) problems.push('agent: robots.txt lacks Content-Signal');
 
-  const pages = new Set(walk(root).filter((p) => !p.endsWith('404.html')).map((p) => pagePath(root, p)));
+  const files = walk(root).filter((p) => !p.endsWith('404.html'));
+  const pages = new Set(files.map((p) => pagePath(root, p)));
+  const noindex = new Set(files.filter((p) => NOINDEX_RE.test(readFileSync(p, 'utf8'))).map((p) => pagePath(root, p)));
   const locs = locsIn(read('sitemap.xml') ?? '');
   for (const p of pages) {
-    if (!locs.has(origin + p)) problems.push(`agent: sitemap.xml missing ${p}`);
+    if (noindex.has(p)) {
+      if (locs.has(origin + p)) problems.push(`agent: sitemap.xml lists noindex page ${p}`);
+    } else if (!locs.has(origin + p)) problems.push(`agent: sitemap.xml missing ${p}`);
     if (!isFile(join(root, markdownPath(p)))) problems.push(`agent: no markdown twin for ${p}`);
   }
   for (const loc of locs) if (!loc.startsWith(origin) || !pages.has(loc.slice(origin.length))) problems.push(`agent: sitemap.xml lists ${loc}`);

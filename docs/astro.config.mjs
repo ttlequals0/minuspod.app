@@ -1,11 +1,12 @@
 import { defineConfig } from 'astro/config';
+import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { existsSync, readFileSync } from 'node:fs';
 import { beaconToken } from '../shared/beacon.mjs';
 import { collapseGroups, presentPages } from '../shared/sidebar.mjs';
 import { REPO_URL } from '../shared/repo.mjs';
 import { SITE_NAME } from '../shared/social.mjs';
-import { benchmarkSidebar } from '../shared/benchmark-pages.mjs';
+import { benchmarkSidebar, isArchivePath } from '../shared/benchmark-pages.mjs';
 import { SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL, hasSocialImage } from '../shared/social.mjs';
 
 function beaconHead() {
@@ -100,6 +101,8 @@ function socialImageHead() {
 export default defineConfig({
   site: 'https://docs.minuspod.app',
   integrations: [
+    // replaces the sitemap Starlight would add; the archive pages are noindex (prepare-docs)
+    sitemap({ filter: (page) => !isArchivePath(new URL(page).pathname) }),
     starlight({
       routeMiddleware: './src/routeData.mjs',
       components: {
