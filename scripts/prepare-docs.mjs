@@ -52,6 +52,7 @@ export const archivePages = (dates) =>
         description: `The LLM benchmark run of ${date}: accuracy, cost, latency and JSON compliance per model.`,
         long: true,
         sidebar: { label: date, order: i + 1 },
+        noindex: true,
       },
     ]),
   );
@@ -63,6 +64,7 @@ export const archiveIndex = (dates) => ({
     description: 'Earlier runs of the LLM benchmark, newest first.',
     slug: ARCHIVE_SLUG,
     sidebar: { label: 'Overview', order: 0 },
+    noindex: true,
   },
   body: `The current run is on the [results page](/${RESULTS_SLUG}/).\n\n${dates.map((d) => `- [${d}](/${ARCHIVE_SLUG}/${d}/)`).join('\n')}\n`,
 });
@@ -263,7 +265,10 @@ export const renderPage = ({ frontmatter, body }) => {
   if (frontmatter.slug !== undefined) fm.push(`slug: ${frontmatter.slug}`);
   if (frontmatter.lastUpdated) fm.push(`lastUpdated: ${frontmatter.lastUpdated}`);
   const short = shortTitle(frontmatter.title);
-  if (short) fm.push('head:', '  - tag: title', `    content: ${JSON.stringify(short)}`);
+  const head = [];
+  if (short) head.push('  - tag: title', `    content: ${JSON.stringify(short)}`);
+  if (frontmatter.noindex) head.push('  - tag: meta', '    attrs:', '      name: robots', '      content: noindex, follow');
+  if (head.length) fm.push('head:', ...head);
   if (frontmatter.sidebar) fm.push('sidebar:', ...Object.entries(frontmatter.sidebar).map(([k, v]) => `  ${k}: ${JSON.stringify(v)}`));
   // long reference pages: only the h2 per endpoint or schema in the table of contents
   if (frontmatter.tableOfContents) fm.push('tableOfContents:\n  minHeadingLevel: 2\n  maxHeadingLevel: 2');
@@ -321,6 +326,7 @@ if (isMain(import.meta.url)) {
       if (cfg.description) page.frontmatter.description = cfg.description;
       if (cfg.long) page.frontmatter.tableOfContents = true;
       if (cfg.sidebar) page.frontmatter.sidebar = cfg.sidebar;
+      if (cfg.noindex) page.frontmatter.noindex = true;
       const out = `${cfg.slug}.md`;
       mkdirSync(dirname(join(outDir, out)), { recursive: true });
       writeFileSync(join(outDir, out), renderPage(page));

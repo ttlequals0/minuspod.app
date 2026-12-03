@@ -143,6 +143,15 @@ test('agentProblems is clean for a complete site', () => {
   expect(agentProblems(site({ 'dist/sitemap-0.xml': SITEMAP }), 'https://site.example', hosts)).toEqual([]);
 });
 
+test('agentProblems wants a noindex page out of the sitemap', () => {
+  const hidden = { 'dist/old/index.html': '<meta name="robots" content="noindex, follow"/>', 'dist/old.md': '' };
+  expect(agentProblems(site(hidden), 'https://site.example', hosts)).toEqual([]);
+  expect(agentProblems(site({ ...hidden, 'dist/old/index.html': "<meta content='noindex' name='robots'>" }), 'https://site.example', hosts)).toEqual([]);
+  expect(agentProblems(site({ ...hidden, 'dist/old/index.html': '<meta name="description" content="noindex">' }), 'https://site.example', hosts)).toEqual(['agent: sitemap.xml missing /old/']);
+  const listed = SITEMAP.replace('</urlset>', '<url><loc>https://site.example/old/</loc></url></urlset>');
+  expect(agentProblems(site({ ...hidden, 'dist/sitemap.xml': listed }), 'https://site.example', hosts)).toEqual(['agent: sitemap.xml lists noindex page /old/']);
+});
+
 test('agentProblems reports each missing piece', () => {
   const dist = site({
     'dist/extra/index.html': '',

@@ -41,6 +41,8 @@ export const RESULTS_SLUG = BENCHMARK_PAGES.main['benchmarks/llm/results/report.
 // Dated LLM reports live under this directory and are published at /benchmarks/llm/archive/<date>/.
 export const ARCHIVE_DIR = 'benchmarks/llm/results/archive';
 export const ARCHIVE_SLUG = 'benchmarks/llm/archive';
+// the archive pages are noindex and stay out of both sitemaps
+export const isArchivePath = (pathname) => pathname.startsWith(`/${ARCHIVE_SLUG}/`);
 
 // The Benchmarks sidebar group, one subgroup per benchmark in table order. The dated LLM runs
 // follow the current results.

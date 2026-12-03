@@ -239,6 +239,7 @@ test('archive reports get dated slugs and an index page', () => {
     description: 'The LLM benchmark run of 2026-08-23: accuracy, cost, latency and JSON compliance per model.',
     long: true,
     sidebar: { label: '2026-08-23', order: 1 },
+    noindex: true,
   });
   expect(rewriteLink('archive/2026-05-16/report.md', 'benchmarks/llm/results/report.md', bench('main', undefined, { pages }))).toBe('/benchmarks/llm/archive/2026-05-16/');
   // a docs page links into the archive and to a benchmark image: page on the site, image on GitHub
@@ -249,6 +250,7 @@ test('archive reports get dated slugs and an index page', () => {
   expect(index).toContain('slug: benchmarks/llm/archive');
   expect(index).toContain('  label: "Overview"');
   expect(index).toContain('- [2026-08-23](/benchmarks/llm/archive/2026-08-23/)');
+  expect(index).toContain('head:\n  - tag: meta\n    attrs:\n      name: robots\n      content: noindex, follow');
 });
 
 test('a docs page link to the benchmark directory lands on the benchmark page', () => {
