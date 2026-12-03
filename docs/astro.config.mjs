@@ -46,6 +46,7 @@ export const SIDEBAR = collapseGroups(presentPages([
       { slug: 'configuration', label: 'Configuration and experiments' },
       { slug: 'audio-cues', label: 'Audio cue detection' },
       { slug: 'pattern-cleanup', label: 'Pattern cleanup' },
+      { slug: 'adsieve', label: 'AdSieve (Beta)' },
       { slug: 'transcript-differential', label: 'Upstream transcript differential' },
       { slug: 'download-history', label: 'Download history' },
       { slug: 'local-feeds', label: 'Local feeds' },
