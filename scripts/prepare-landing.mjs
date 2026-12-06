@@ -5,6 +5,7 @@ import { isMain, resetDir } from './lib/cli.mjs';
 import { mainDir, repoRoot } from './lib/main-dir.mjs';
 import { git, lastCommitDates } from './lib/git.mjs';
 import { parseVideoTable } from './lib/videos.mjs';
+import { writeIco } from './lib/ico.mjs';
 import { LINK_RE, fenceMask, sectionOf, stripMarkdown } from './lib/md.mjs';
 import { VIDEO_LINE, rewriteLink } from './prepare-docs.mjs';
 import { BENCHMARK_PAGES } from '../shared/benchmark-pages.mjs';
@@ -155,6 +156,8 @@ if (isMain(import.meta.url)) {
     files: g.files.map((f) => ({ ...f, ...pngSize(`${shotsOut}/${f.file}`) })),
   }));
   for (const f of BRAND) copyFileSync(`${main}/frontend/public/${f}`, `${brandOut}/${f}`);
+  // at the root, where clients that ignore the icon link look for it
+  await writeIco(`${main}/frontend/public/favicon.svg`, resolve(root, 'landing/public/favicon.ico'));
 
   const rows = parseVideoTable(readFileSync(`${videosSrc}/README.md`, 'utf8'));
   const missing = missingCuts(rows, mp4s);

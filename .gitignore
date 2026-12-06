@@ -27,6 +27,9 @@ shared/generated/
 docs/src/content/docs/
 docs/src/assets/generated/
 docs/public/favicon.svg
+docs/public/favicon.ico
+docs/public/apple-touch-icon.png
+landing/public/favicon.ico
 landing/public/videos/
 landing/public/posters/
 landing/public/screenshots/
