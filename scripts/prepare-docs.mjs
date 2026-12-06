@@ -5,6 +5,7 @@ import { jevDir, mainDir, repoRoot } from './lib/main-dir.mjs';
 import { lastCommitDates } from './lib/git.mjs';
 import { ATTR_RE, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
 import { videoIndex } from './lib/videos.mjs';
+import { writeIco } from './lib/ico.mjs';
 import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
 import { parse as parseYaml } from 'yaml';
@@ -355,7 +356,8 @@ if (isMain(import.meta.url)) {
   const assets = join(root, 'docs/src/assets/generated');
   mkdirSync(assets, { recursive: true });
   for (const f of ['logo.svg', 'logo-dark.svg']) cpSync(join(main, 'frontend/public', f), join(assets, f));
-  cpSync(join(main, 'frontend/public/favicon.svg'), join(root, 'docs/public/favicon.svg'));
+  for (const f of ['favicon.svg', 'apple-touch-icon.png']) cpSync(join(main, 'frontend/public', f), join(root, 'docs/public', f));
+  await writeIco(join(main, 'frontend/public/favicon.svg'), join(root, 'docs/public/favicon.ico'));
 
   console.log(`prepare-docs: wrote ${files.length} pages, ${benchmarkPages + 1} benchmark pages and ${api.length} API reference pages`);
 }
