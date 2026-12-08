@@ -10,7 +10,8 @@ const poster = posterUrl(video.name);
 const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
-  name: video.title,
+  name: video.pageTitle,
+  // the caption describes the video; the summary is the search snippet
   description: video.description,
   thumbnailUrl: abs(poster),
   uploadDate: video.uploadDate,
@@ -19,8 +20,8 @@ const jsonLd = {
 };
 ---
 
-<Base title={video.title} description={video.description} jsonLd={jsonLd} social={{ path: poster, alt: `Still from ${video.title}`, video: videoUrl(video.name) }}>
-  <h1>{video.title}</h1>
+<Base title={video.pageTitle} description={video.summary} jsonLd={jsonLd} social={{ path: poster, alt: `Still from ${video.title}`, video: videoUrl(video.name) }}>
+  <h1>{video.pageTitle}</h1>
   <figure class="video-card watch">
     <div class="frame">
       <video controls playsinline preload="none" poster={poster} src={videoUrl(video.name)} aria-label={video.title}></video>

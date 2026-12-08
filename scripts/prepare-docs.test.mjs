@@ -291,3 +291,10 @@ test('sitemapEntry names a written page by its route and leaves noindex pages ou
   expect(sitemapEntry('podcasting-2.0.md', page({}))).toEqual([{ name: 'podcasting-2.0', lastmod: undefined }]);
   expect(sitemapEntry('benchmarks/llm/archive/index.md', page({ noindex: true }))).toEqual([]);
 });
+
+test('a search title replaces the title tag and leaves the page title alone', () => {
+  const out = renderPage({ frontmatter: { title: 'Installation', description: 'd', searchTitle: 'How to install MinusPod with Docker' }, body: 'x' });
+  expect(out).toContain('title: "Installation"');
+  expect(out).toContain('head:\n  - tag: title\n    content: "How to install MinusPod with Docker"');
+  expect(renderPage({ frontmatter: { title: 'Failover', description: 'd', searchTitle: 'Failover: a standby provider' }, body: 'x' })).toContain('content: "Failover: a standby provider | MinusPod"');
+});

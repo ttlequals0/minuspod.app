@@ -5,6 +5,7 @@ import { isMain, resetDir } from './lib/cli.mjs';
 import { mainDir, repoRoot } from './lib/main-dir.mjs';
 import { git, lastCommitDates } from './lib/git.mjs';
 import { parseVideoTable } from './lib/videos.mjs';
+import { loadSiteTitles } from './lib/site-titles.mjs';
 import { writeIco } from './lib/ico.mjs';
 import { LINK_RE, fenceMask, sectionOf, stripMarkdown } from './lib/md.mjs';
 import { VIDEO_LINE, rewriteLink } from './prepare-docs.mjs';
@@ -166,6 +167,12 @@ if (isMain(import.meta.url)) {
   // also rejects a shallow clone, which would date every video by its only commit
   const commitDates = lastCommitDates(main, ['README.md', 'docs/videos', 'docs/screenshots']);
   for (const r of rows) r.uploadDate = videoDate(main, r.name);
+  // what the watch page and its gallery card show to readers and search engines
+  const titles = loadSiteTitles(main).videos;
+  for (const r of rows) {
+    r.pageTitle = titles[r.name]?.title ?? r.title;
+    r.summary = titles[r.name]?.description ?? r.description;
+  }
   const lastmod = {
     index: commitDates.get('README.md'),
     gallery: [...commitDates].filter(([f]) => f.startsWith('docs/')).map(([, day]) => day).sort().at(-1),

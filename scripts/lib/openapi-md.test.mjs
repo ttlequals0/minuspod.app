@@ -114,8 +114,8 @@ describe('apiPages', () => {
     expect(index).toContain('version 9.9.9');
     expect(index).toContain('Session cookie from login.');
     expect(index).toContain('| [Feeds](/docs/api/feeds/) | 2 | Podcast feed management |');
-    expect(pages[1].frontmatter).toEqual({ title: 'Feeds', description: 'Podcast feed management', sidebar: { order: 1 }, tableOfContents: true });
-    expect(pages[2].frontmatter.description).toBe('1 endpoint');
+    expect(pages[1].frontmatter).toEqual({ title: 'Feeds', searchTitle: 'Feeds API reference', description: 'Podcast feed management. 2 endpoints in the MinusPod REST API.', sidebar: { order: 1 }, tableOfContents: true });
+    expect(pages[2].frontmatter.description).toBe('The 1 endpoint of the MinusPod Auth API, with request and response shapes.');
     expect(index).toContain('| [Auth](/docs/api/auth/) | 1 |  |');
   });
   it('renders component schemas, allOf included, with anchors matching the links', () => {
