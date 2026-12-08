@@ -21,7 +21,7 @@ export const GET: APIRoute = ({ site }) => {
     `- Gallery: ${abs('/gallery/')}`,
   ];
   if (demo) {
-    lines.push('', '## A tour of the web UI', '', `${demo.title} (${formatLength(demo.seconds)}): ${demo.description}`, '', `Page: ${abs(watchPath(demo.name))}`, '', `Video: ${abs(videoUrl(demo.name))}`);
+    lines.push('', '## A tour of the web UI', '', `${demo.title} (${formatLength(demo.seconds)}): ${demo.summary}`, '', `Page: ${abs(watchPath(demo.name))}`, '', `Video: ${abs(videoUrl(demo.name))}`);
   }
   lines.push('', home.trimEnd(), '', '## Frequently asked questions');
   for (const { q, a, more } of faq) lines.push('', `### ${q}`, '', `${a} [${more.label}](${more.href})`);
