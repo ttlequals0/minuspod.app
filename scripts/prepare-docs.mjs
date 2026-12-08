@@ -6,6 +6,7 @@ import { lastCommitDates } from './lib/git.mjs';
 import { ATTR_RE, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
 import { videoIndex } from './lib/videos.mjs';
 import { writeIco } from './lib/ico.mjs';
+import { TITLE_MAX, loadSiteTitles, titleTag } from './lib/site-titles.mjs';
 import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
 import { parse as parseYaml } from 'yaml';
@@ -256,7 +257,6 @@ export function transformMarkdown(src, fromRel, videos = [], source = DOCS) {
 // sidebar still show the whole heading. A clause that is itself too long, or a single word, leaves
 // the title alone.
 const TITLE_SUFFIX = ` | ${SITE_NAME}`;
-const TITLE_MAX = 70;
 export function shortTitle(title) {
   if (title.length + TITLE_SUFFIX.length <= TITLE_MAX) return null;
   const clause = title.replace(/^\w+:\s+/, '').split(/: |, | \+ | \(/)[0];
@@ -268,7 +268,8 @@ export const renderPage = ({ frontmatter, body }) => {
   const fm = [`title: ${JSON.stringify(frontmatter.title)}`, `description: ${JSON.stringify(frontmatter.description)}`];
   if (frontmatter.slug !== undefined) fm.push(`slug: ${frontmatter.slug}`);
   if (frontmatter.lastUpdated) fm.push(`lastUpdated: ${frontmatter.lastUpdated}`);
-  const short = shortTitle(frontmatter.title);
+  // a search title replaces the <title> only; the heading and the sidebar keep the page title
+  const short = frontmatter.searchTitle ? titleTag(frontmatter.searchTitle, SITE_NAME) : shortTitle(frontmatter.title);
   const head = [];
   if (short) head.push('  - tag: title', `    content: ${JSON.stringify(short)}`);
   if (frontmatter.noindex) head.push('  - tag: meta', '    attrs:', '      name: robots', '      content: noindex, follow');
@@ -311,11 +312,15 @@ if (isMain(import.meta.url)) {
   const dates = archiveDates(join(main, ARCHIVE_DIR));
   const pages = { main: { ...BENCHMARK_PAGES.main, ...archivePages(dates) }, jev: BENCHMARK_PAGES.jev };
   const files = listMarkdown(docsDir);
+  const titles = loadSiteTitles(main).docs;
   // shown on the page and listed as lastmod in the sitemap; the Jev clone is depth 1 and has no dates
   const commitDates = lastCommitDates(main, ['docs', ...Object.keys(pages.main)]);
   for (const rel of files) {
     const page = transformMarkdown(readFileSync(join(docsDir, rel), 'utf8'), rel, videos, { ...DOCS, pages });
     page.frontmatter.lastUpdated = commitDates.get(`docs/${rel}`);
+    const search = titles[pageKey(rel) || 'index'];
+    if (search?.title) page.frontmatter.searchTitle = search.title;
+    if (search?.description) page.frontmatter.description = search.description;
     write(outputPath(rel), page);
   }
 
@@ -335,6 +340,7 @@ if (isMain(import.meta.url)) {
       page.frontmatter.title = cfg.title;
       if (repo === 'main') page.frontmatter.lastUpdated = commitDates.get(repoPath);
       if (cfg.description) page.frontmatter.description = cfg.description;
+      if (cfg.searchTitle) page.frontmatter.searchTitle = cfg.searchTitle;
       if (cfg.long) page.frontmatter.tableOfContents = true;
       if (cfg.sidebar) page.frontmatter.sidebar = cfg.sidebar;
       if (cfg.noindex) page.frontmatter.noindex = true;

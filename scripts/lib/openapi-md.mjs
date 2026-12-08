@@ -121,9 +121,9 @@ const summary = (text) => {
   return describeText(firstParagraph(lines, fenceMask(lines)));
 };
 
-const page = (path, title, description, order, body, extra = {}) => ({
+const page = (path, title, searchTitle, description, order, body, extra = {}) => ({
   path,
-  frontmatter: { title, description, sidebar: { order, ...extra }, tableOfContents: true },
+  frontmatter: { title, searchTitle, description, sidebar: { order, ...extra }, tableOfContents: true },
   body: body.join('\n').replace(/\n{3,}/g, '\n\n').trimEnd() + '\n',
 });
 
@@ -146,6 +146,13 @@ export function apiPages(spec, version) {
     .filter((t) => byTag.has(t))
     .map((name) => ({ name, slug: tagSlug(name), ops: byTag.get(name), summary: prose(summary(meta.get(name))) }));
   const count = (t) => `${t.ops.length} endpoint${t.ops.length === 1 ? '' : 's'}`;
+  // the search description: the tag summary without issue numbers, then the endpoint count while it fits
+  const describe = (t) => {
+    const summary = t.summary.replace(/\s*\(#\d+\)/g, '').replace(/\.$/, '');
+    if (!summary) return `The ${count(t)} of the MinusPod ${tagTitle(t.name)} API, with request and response shapes.`;
+    const full = `${summary}. ${count(t)} in the MinusPod REST API.`;
+    return full.length <= 160 ? full : `${summary}.`;
+  };
 
   const schemes = Object.values(spec.components?.securitySchemes ?? {});
   const index = [
@@ -166,8 +173,8 @@ export function apiPages(spec, version) {
     '',
   ]);
   return [
-    page('api/index.md', 'API reference', 'Every MinusPod REST endpoint, grouped by area, with request and response shapes.', 0, index, { label: 'Overview' }),
-    ...tags.map((t, i) => page(`api/${t.slug}.md`, tagTitle(t.name), t.summary || count(t), i + 1, [prose(meta.get(t.name)?.trim()), '', ...t.ops.flatMap(({ method, path, op }) => operationMarkdown(spec, method, path, op))])),
-    page('api/schemas.md', 'Schemas', 'The request and response objects shared across the API.', tags.length + 1, ['Objects referenced from the endpoint pages. Field names link back here.', '', ...schemas]),
+    page('api/index.md', 'API reference', 'MinusPod REST API reference', 'Every MinusPod REST endpoint, grouped by area, with request and response shapes.', 0, index, { label: 'Overview' }),
+    ...tags.map((t, i) => page(`api/${t.slug}.md`, tagTitle(t.name), `${tagTitle(t.name)} API reference`, describe(t), i + 1, [prose(meta.get(t.name)?.trim()), '', ...t.ops.flatMap(({ method, path, op }) => operationMarkdown(spec, method, path, op))])),
+    page('api/schemas.md', 'Schemas', 'MinusPod API schemas', 'The request and response objects shared across the MinusPod REST API.', tags.length + 1, ['Objects referenced from the endpoint pages. Field names link back here.', '', ...schemas]),
   ];
 }

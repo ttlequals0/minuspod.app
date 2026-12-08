@@ -14,15 +14,9 @@ const header = '| Video | Portrait | Landscape | Length | What it shows |\n|---|
 test('parses table rows into names, titles, seconds and plain descriptions', () => {
   const rows = parseVideoTable(`${header}${row('UI tour', 'demo', 108, 'Dashboard and [more](../web-interface.md).')}\n${row('How it works', 'how-it-works', 107, 'One episode.')}\n`);
   expect(rows).toEqual([
-    { name: 'demo', title: 'UI tour', seconds: 108, description: 'Dashboard and more.', pageTitle: 'UI tour', summary: 'Dashboard and more.' },
-    { name: 'how-it-works', title: 'How it works', seconds: 107, description: 'One episode.', pageTitle: 'How it works', summary: 'One episode.' },
+    { name: 'demo', title: 'UI tour', seconds: 108, description: 'Dashboard and more.' },
+    { name: 'how-it-works', title: 'How it works', seconds: 107, description: 'One episode.' },
   ]);
-});
-
-test('takes page titles and summaries from the titles table and falls back without a row', () => {
-  const titles = '\n## Titles on minuspod.app\n\nIntro.\n\n| Video | Page title | Search description |\n|---|---|---|\n| UI tour | A tour of the interface | See it all. |\n';
-  const rows = parseVideoTable(`${header}${row('UI tour', 'demo', 108, 'Dashboard.')}\n${row('Modes', 'modes', 73, 'Five modes.')}\n${titles}`);
-  expect(rows.map((r) => [r.pageTitle, r.summary])).toEqual([['A tour of the interface', 'See it all.'], ['Modes', 'Five modes.']]);
 });
 
 test('trims a trailing source-path sentence from a description', () => {
@@ -40,13 +34,7 @@ test('the upstream video table is well formed', () => {
     expect(Number.isInteger(r.seconds) && r.seconds > 0).toBe(true);
     expect(existsSync(`${mainDir()}/docs/videos/minuspod-${r.name}-landscape.mp4`)).toBe(true);
     expect(r.description.endsWith('/.')).toBe(false);
-    // the title tag adds ' | MinusPod'; search engines cut titles past 70 and descriptions near 160
-    expect(r.pageTitle.length).toBeLessThanOrEqual(59);
-    if (r.summary !== r.description) expect(r.summary.length).toBeLessThanOrEqual(160);
   }
-  // once the titles table exists, every video needs a row whose name matches
-  const untitled = rows.filter((r) => r.summary === r.description).map((r) => r.title);
-  if (untitled.length < rows.length) expect(untitled).toEqual([]);
 });
 
 test('extracts the pitch paragraph and strips markup', () => {
