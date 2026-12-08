@@ -1,6 +1,7 @@
 // Starlight pages from an OpenAPI document: one page per tag, one for the component schemas, an index.
 import { describeText, fenceMask, firstParagraph, headingSlug } from './md.mjs';
 import { DOCS_BASE } from '../../shared/social.mjs';
+import { DESCRIPTION_MAX } from './site-titles.mjs';
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
@@ -146,12 +147,13 @@ export function apiPages(spec, version) {
     .filter((t) => byTag.has(t))
     .map((name) => ({ name, slug: tagSlug(name), ops: byTag.get(name), summary: prose(summary(meta.get(name))) }));
   const count = (t) => `${t.ops.length} endpoint${t.ops.length === 1 ? '' : 's'}`;
-  // the search description: the tag summary without issue numbers, then the endpoint count while it fits
+  // the search description, from the tag summary without issue numbers
   const describe = (t) => {
-    const summary = t.summary.replace(/\s*\(#\d+\)/g, '').replace(/\.$/, '');
-    if (!summary) return `The ${count(t)} of the MinusPod ${tagTitle(t.name)} API, with request and response shapes.`;
-    const full = `${summary}. ${count(t)} in the MinusPod REST API.`;
-    return full.length <= 160 ? full : `${summary}.`;
+    const text = t.summary.replace(/\s*\(#\d+\)/g, '').replace(/\.$/, '');
+    if (!text) return `The ${count(t)} of the MinusPod ${tagTitle(t.name)} API, with request and response shapes.`;
+    // summary() already keeps the text within the limit; the count is added while it still fits
+    const full = `${text}. ${count(t)} in the MinusPod REST API.`;
+    return full.length <= DESCRIPTION_MAX ? full : `${text}.`;
   };
 
   const schemes = Object.values(spec.components?.securitySchemes ?? {});

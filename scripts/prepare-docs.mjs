@@ -6,12 +6,12 @@ import { lastCommitDates } from './lib/git.mjs';
 import { ATTR_RE, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
 import { videoIndex } from './lib/videos.mjs';
 import { writeIco } from './lib/ico.mjs';
-import { TITLE_MAX, loadSiteTitles, titleTag } from './lib/site-titles.mjs';
+import { TITLE_MAX, loadSiteTitles } from './lib/site-titles.mjs';
 import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
 import { parse as parseYaml } from 'yaml';
 import { REPO_URL } from '../shared/repo.mjs';
-import { DOCS_BASE, LANDING_SITE, SITE_NAME } from '../shared/social.mjs';
+import { DOCS_BASE, LANDING_SITE, titleTag } from '../shared/social.mjs';
 
 const GH_JEV = 'https://github.com/ttlequals0/MinusPodJev';
 const STATIC_DIRS = ['images', 'screenshots', 'schemas', 'examples'];
@@ -23,7 +23,7 @@ export const VIDEO_LINE = /^https:\/\/github\.com\/user-attachments\/assets\/([\
 const THEMED_PICTURE = /<picture>\s*<source\b([^>]*)>\s*<img\b([^>]*?)\s*\/?>\s*<\/picture>/g;
 
 // Lowercased page path without .md; a trailing README names its directory.
-const pageKey = (rel) => rel.slice(0, -3).toLowerCase().replace(/(^|\/)readme$/, '');
+export const pageKey = (rel) => rel.slice(0, -3).toLowerCase().replace(/(^|\/)readme$/, '');
 
 // Where a page comes from: the repo, the directory its relative path is under, the page table
 // for cross-links, and its slug when it does not follow from the path. Docs pages are the default.
@@ -256,11 +256,10 @@ export function transformMarkdown(src, fromRel, videos = [], source = DOCS) {
 // title, so a long H1 keeps its first clause as the tab title; the H1 and the
 // sidebar still show the whole heading. A clause that is itself too long, or a single word, leaves
 // the title alone.
-const TITLE_SUFFIX = ` | ${SITE_NAME}`;
 export function shortTitle(title) {
-  if (title.length + TITLE_SUFFIX.length <= TITLE_MAX) return null;
+  if (titleTag(title).length <= TITLE_MAX) return null;
   const clause = title.replace(/^\w+:\s+/, '').split(/: |, | \+ | \(/)[0];
-  const short = clause.charAt(0).toUpperCase() + clause.slice(1) + TITLE_SUFFIX;
+  const short = titleTag(clause.charAt(0).toUpperCase() + clause.slice(1));
   return short.length <= TITLE_MAX && clause.includes(' ') ? short : null;
 }
 
@@ -269,7 +268,7 @@ export const renderPage = ({ frontmatter, body }) => {
   if (frontmatter.slug !== undefined) fm.push(`slug: ${frontmatter.slug}`);
   if (frontmatter.lastUpdated) fm.push(`lastUpdated: ${frontmatter.lastUpdated}`);
   // a search title replaces the <title> only; the heading and the sidebar keep the page title
-  const short = frontmatter.searchTitle ? titleTag(frontmatter.searchTitle, SITE_NAME) : shortTitle(frontmatter.title);
+  const short = frontmatter.searchTitle ? titleTag(frontmatter.searchTitle) : shortTitle(frontmatter.title);
   const head = [];
   if (short) head.push('  - tag: title', `    content: ${JSON.stringify(short)}`);
   if (frontmatter.noindex) head.push('  - tag: meta', '    attrs:', '      name: robots', '      content: noindex, follow');

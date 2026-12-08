@@ -1,5 +1,7 @@
 // Where the two sites live and the social card image they share: the landing's demo video poster.
 export const SITE_NAME = 'MinusPod';
+// the <title> text: the site name is appended unless the title already carries it
+export const titleTag = (title) => (title.includes(SITE_NAME) ? title : `${title} | ${SITE_NAME}`);
 export const LANDING_SITE = 'https://minuspod.app';
 // the docs are their own Worker, routed under this path on the landing host
 export const DOCS_BASE = '/docs';

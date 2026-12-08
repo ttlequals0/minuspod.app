@@ -1,12 +1,14 @@
 import { expect, test } from 'vitest';
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { mainDir } from './main-dir.mjs';
-import { loadSiteTitles, titleProblems, titleTag } from './site-titles.mjs';
+import { loadSiteTitles, titleProblems } from './site-titles.mjs';
+import { titleTag } from '../../shared/social.mjs';
 import { parseVideoTable } from './videos.mjs';
+import { listMarkdown, pageKey } from '../prepare-docs.mjs';
 
 test('titleTag appends the site name unless the title carries it', () => {
-  expect(titleTag('Installation', 'MinusPod')).toBe('Installation | MinusPod');
-  expect(titleTag('How MinusPod works', 'MinusPod')).toBe('How MinusPod works');
+  expect(titleTag('Installation')).toBe('Installation | MinusPod');
+  expect(titleTag('How MinusPod works')).toBe('How MinusPod works');
 });
 
 test('titleProblems reports unknown pages and text a search engine would cut', () => {
@@ -16,7 +18,7 @@ test('titleProblems reports unknown pages and text a search engine would cut', (
     long: { title: 'x'.repeat(60), description: 'y'.repeat(161) },
     empty: {},
   };
-  expect(titleProblems(entries, ['ok', 'long', 'empty'], 'MinusPod')).toEqual([
+  expect(titleProblems(entries, ['ok', 'long', 'empty'])).toEqual([
     'gone: no such page',
     'long: title missing or over 70 characters with the site name',
     'long: description missing or over 160 characters',
@@ -32,10 +34,10 @@ test('a checkout without the titles file yields no entries', () => {
 test('the upstream titles name real pages and fit a search result', () => {
   const main = mainDir();
   const { docs, videos } = loadSiteTitles(main);
-  const pages = readdirSync(`${main}/docs`).filter((f) => f.endsWith('.md')).map((f) => (/^readme\.md$/i.test(f) ? 'index' : f.slice(0, -3).toLowerCase()));
-  expect(titleProblems(docs, pages, 'MinusPod')).toEqual([]);
+  const pages = listMarkdown(`${main}/docs`).map((rel) => pageKey(rel) || 'index');
+  expect(titleProblems(docs, pages)).toEqual([]);
   const names = parseVideoTable(readFileSync(`${main}/docs/videos/README.md`, 'utf8')).map((r) => r.name);
-  expect(titleProblems(videos, names, 'MinusPod')).toEqual([]);
+  expect(titleProblems(videos, names)).toEqual([]);
   // once the file exists every video needs an entry, or its card keeps the bare name
   if (existsSync(`${main}/docs/site-titles.yaml`)) expect(names.filter((n) => !videos[n])).toEqual([]);
 });
