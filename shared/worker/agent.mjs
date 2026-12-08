@@ -18,16 +18,20 @@ export function acceptsMarkdown(accept) {
   return markdown > 0 && markdown >= html;
 }
 
-// page slugs may contain dots (/podcasting-2.0), so a missing twin is found by fetching, not by the name
-export const markdownPath = (pathname) => `${pathname.replace(/\/+$/, '') || '/index'}.md`;
+// page slugs may contain dots (/podcasting-2.0), so a missing twin is found by fetching, not by the name.
+// base is the path a site is mounted under; its index twin is <base>/index.md
+export function markdownPath(pathname, base = '') {
+  const path = pathname.replace(/\/+$/, '');
+  return `${path === base ? `${base}/index` : path}.md`;
+}
 
-export async function negotiate(request, env) {
+export async function negotiate(request, env, base = '') {
   if (request.method !== 'GET' && request.method !== 'HEAD') return null;
   // a browser tab navigation always gets the page, whatever its Accept header says; agents fetch
   if (request.headers.get('Sec-Fetch-Dest') === 'document') return null;
   if (!acceptsMarkdown(request.headers.get('Accept'))) return null;
   const url = new URL(request.url);
-  url.pathname = markdownPath(url.pathname);
+  url.pathname = markdownPath(url.pathname, base);
   const res = await env.ASSETS.fetch(new Request(url, request));
   if (res.status !== 200 && res.status !== 304) {
     await res.body?.cancel();
@@ -43,10 +47,10 @@ export async function negotiate(request, env) {
 
 // HTML pages name the discovery resources and their twin. Vary: Accept only goes on answers to
 // requests that mentioned text/markdown; browser responses stay reusable by the prefetch cache.
-export function pageHeaders(res, pathname, accept) {
+export function pageHeaders(res, pathname, accept, base = '') {
   if (res.status !== 200 || !(res.headers.get('Content-Type') || '').startsWith('text/html')) return res;
   const out = new Response(res.body, res);
   if (/text\/markdown/i.test(accept || '')) out.headers.append('Vary', 'Accept');
-  out.headers.set('Link', [...LINKS, `<${markdownPath(pathname)}>; rel="alternate"; type="text/markdown"`].join(', '));
+  out.headers.set('Link', [...LINKS, `<${markdownPath(pathname, base)}>; rel="alternate"; type="text/markdown"`].join(', '));
   return out;
 }

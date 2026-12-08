@@ -14,4 +14,6 @@ it('maps names to routes and answers with sorted absolute urls', async () => {
   expect(routePath('specs/demo')).toBe('/specs/demo/');
   const res = sitemapResponse(new URL('https://minuspod.app'), ['gallery', 'index'], { gallery: '2026-11-20' });
   expect(await res.text()).toContain('<loc>https://minuspod.app/</loc></url>\n  <url><loc>https://minuspod.app/gallery/</loc><lastmod>2026-11-20</lastmod>');
+  const mounted = sitemapResponse(new URL('https://minuspod.app'), ['gallery', 'index'], {}, '/docs');
+  expect(await mounted.text()).toContain('<loc>https://minuspod.app/docs/</loc></url>\n  <url><loc>https://minuspod.app/docs/gallery/</loc>');
 });

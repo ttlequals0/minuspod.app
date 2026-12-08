@@ -1,6 +1,7 @@
 ---
 import '../../../shared/generated/tokens.css';
 import { beaconToken } from '../../../shared/beacon.mjs';
+import { DOCS_SITE } from '../../../shared/social.mjs';
 import '../styles/site.css';
 import bootstrap from '../../../shared/theme/bootstrap.js?raw';
 import ThemePicker from '../components/ThemePicker.astro';
@@ -24,7 +25,7 @@ const card = social ?? (hasSocialImage(videos) ? { path: SOCIAL_IMAGE_PATH, alt:
 const image = card && new URL(card.path, Astro.site).href;
 const token = beaconToken(import.meta.env.PUBLIC_CF_BEACON_TOKEN_LANDING);
 const nav = [
-  { label: 'Docs', href: 'https://docs.minuspod.app/' },
+  { label: 'Docs', href: `${DOCS_SITE}/` },
   { label: 'Gallery', href: '/gallery/' },
   { label: 'Demo', href: 'https://demo.minuspod.app/' },
   { label: 'FAQ', href: '/#faq' },

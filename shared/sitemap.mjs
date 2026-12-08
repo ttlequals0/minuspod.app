@@ -10,5 +10,5 @@ export const sitemapXml = (pages) =>
     .join('\n')}\n</urlset>\n`;
 
 // Astro static endpoint body; the content type comes from the .xml extension at serve time
-export const sitemapResponse = (site, names, lastmod = {}) =>
-  new Response(sitemapXml(names.map((n) => ({ loc: new URL(routePath(n), site).href, lastmod: lastmod[n] })).sort((a, b) => (a.loc < b.loc ? -1 : 1))));
+export const sitemapResponse = (site, names, lastmod = {}, base = '') =>
+  new Response(sitemapXml(names.map((n) => ({ loc: new URL(base + routePath(n), site).href, lastmod: lastmod[n] })).sort((a, b) => (a.loc < b.loc ? -1 : 1))));

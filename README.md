@@ -6,35 +6,37 @@ The one exception is the home page FAQ in `landing/src/data/faq.ts`, which is up
 
 ## Layout
 
-- `docs/`: Astro docs site
+- `docs/`: Astro docs site, served at `minuspod.app/docs/` by its own Worker and built into `docs/dist/docs/`
 - `landing/`: Astro landing page
 - `scripts/`: prepare scripts, the main checkout helper, and the dist checker
 - `.main/`: clone of MinusPod main with its history and no old blobs; the video and page dates come from the history (gitignored)
 - `.jev/`: shallow clone of MinusPodJev main, the source of the Jev benchmark pages (gitignored)
 - `shared/theme/`: the theme picker both sites use (cookie store, inline bootstrap, picker wiring)
-- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts
+- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts. `docs-pages.json` holds the docs pages the landing sitemap lists
 
-Both sites show the same theme list as the app. The choice is stored in a `minuspod-theme` cookie on the parent domain, so the landing page and the docs open in the same pair and mode.
+Both sites show the same theme list as the app. The choice is stored in a `minuspod-theme` cookie, so the landing page and the docs open in the same pair and mode.
 
 ## Agent discovery
 
-Both sites publish the same machine-readable surface, and `npm run check` fails when any of it
-is missing:
+The sites publish a machine-readable surface, and `npm run check` fails when any of it is
+missing. The docs share the landing page's host, so `robots.txt`, the IndexNow key and the API
+catalog are served once, by the landing site:
 
-- `robots.txt` carries a Content-Signal line and points at `sitemap.xml`, which is built from
-  the page list. Starlight also writes its own `sitemap-index.xml`; the check fails if the two
-  disagree.
+- `robots.txt` carries a Content-Signal line and points at `/sitemap.xml` and
+  `/docs/sitemap.xml`. The first lists the pages of both sites, the second the docs pages
+  alone. Starlight also writes its own `sitemap-index.xml`. The check fails if the three
+  disagree about the docs pages.
 - A page in `sitemap.xml` carries a `lastmod` when its source file in the main repo has a commit
-  date. On a deploy, `scripts/indexnow.mjs` compares the built sitemaps with the live ones and
-  submits new and re-dated URLs to IndexNow. Each site serves the key at `/<key>.txt`.
-- Every page has a Markdown twin. The Worker answers `Accept: text/markdown` on `/installation/`
-  with `/installation.md`. Answers to requests that mention `text/markdown` carry
-  `Vary: Accept`; browser responses do not, so prefetch caches can reuse them. A tab navigation
+  date. On a deploy, `scripts/indexnow.mjs` compares the built `/sitemap.xml` with the live one and
+  submits new and re-dated URLs to IndexNow. The key is served at `/<key>.txt`.
+- Every page has a Markdown twin. The Worker answers `Accept: text/markdown` on
+  `/docs/installation/` with `/docs/installation.md`. Answers to requests that mention
+  `text/markdown` carry `Vary: Accept`; browser responses do not, so prefetch caches can reuse them. A tab navigation
   (`Sec-Fetch-Dest: document`) always gets the HTML page, whatever its Accept header says.
 - `/.well-known/api-catalog` points at the MinusPod OpenAPI spec (copied from the main repo to
-  `docs.minuspod.app/openapi.yaml` and `openapi.json` at build time) and the API docs page. Every
+  `minuspod.app/docs/openapi.yaml` and `openapi.json` at build time) and the API docs page. Every
   page names these and its twin in a `Link` header.
-- The API reference under `docs.minuspod.app/api/` is generated from the spec at build time by
+- The API reference under `minuspod.app/docs/api/` is generated from the spec at build time by
   `scripts/lib/openapi-md.mjs`: one page per tag, one for the schemas.
 
 ## Local loop

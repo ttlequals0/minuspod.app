@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCHMARK_PAGES } from '../shared/benchmark-pages.mjs';
-import { archiveDates, archiveIndex, archivePages, listMarkdown, renderPage, rewriteLink, shortTitle, transformMarkdown } from './prepare-docs.mjs';
+import { archiveDates, archiveIndex, archivePages, listMarkdown, renderPage, rewriteLink, shortTitle, transformMarkdown, sitemapEntry } from './prepare-docs.mjs';
 import { parseVideoTable, videoIndex } from './lib/videos.mjs';
 import { headingSlug, mapSrcset } from './lib/md.mjs';
 
@@ -63,10 +63,10 @@ test('frontmatter skips the nav line and strips the H1', () => {
 test('splits a color-scheme picture into two themed images and rewrites markdown images', () => {
   const src = '# W\n\n<picture>\n  <source media="(prefers-color-scheme: dark)" srcset="images/wf-overview-dark.svg">\n  <img alt="o" src="images/wf-overview-light.svg">\n</picture>\n\n![badge](screenshots/cover-art-badge.png)\n';
   const { body } = transformMarkdown(src, 'workflows.md');
-  expect(body).toContain('<img alt="o" src="/images/wf-overview-light.svg" class="dark:sl-hidden">\n<img alt="o" src="/images/wf-overview-dark.svg" class="light:sl-hidden">');
+  expect(body).toContain('<img alt="o" src="/docs/images/wf-overview-light.svg" class="dark:sl-hidden">\n<img alt="o" src="/docs/images/wf-overview-dark.svg" class="light:sl-hidden">');
   expect(body).not.toContain('<picture');
   expect(body).not.toContain('<source');
-  expect(body).toContain('![badge](/screenshots/cover-art-badge.png)');
+  expect(body).toContain('![badge](/docs/screenshots/cover-art-badge.png)');
 });
 
 const videosReadme = '# Videos\n\n| Video | Portrait | Landscape | Length | What it shows |\n|---|---|---|---|---|\n| UI tour | [a](minuspod-demo.mp4) | [b](minuspod-demo-landscape.mp4) | 108 s | Dashboard and [more](../web-interface.md). |\n| How it works | [a](minuspod-how-it-works.mp4) | [b](minuspod-how-it-works-landscape.mp4) | 107 s | One episode. |\n| Review queue | [a](minuspod-review-queue.mp4) | [b](minuspod-review-queue-landscape.mp4) | 30 s | A held detection. |\n\n## Embedding in the docs\n\n| Video | Embedded in |\n|---|---|\n| UI tour | [Project README](../../README.md), [Web Interface](../web-interface.md) |\n| How it works | [How It Works](../how-it-works.md) |\n| Review queue | [Web Interface, Held for Review](../web-interface.md#held-for-review) |\n';
@@ -127,12 +127,12 @@ test('keeps underscores in code spans and snake_case words', () => {
 
 test('rewrites the target of a link wrapping an image', () => {
   const { body } = transformMarkdown('# H\n\n[![x](images/a.png)](installation.md)\n', 'README.md');
-  expect(body).toContain('[![x](/images/a.png)](/installation/)');
+  expect(body).toContain('[![x](/docs/images/a.png)](/docs/installation/)');
 });
 
 test('rewrites every srcset candidate and keeps descriptors', () => {
   const { body } = transformMarkdown('# H\n\n<img srcset="images/a.svg 1x, images/b.svg 2x">\n', 'x.md');
-  expect(body).toContain('srcset="/images/a.svg 1x, /images/b.svg 2x"');
+  expect(body).toContain('srcset="/docs/images/a.svg 1x, /docs/images/b.svg 2x"');
 });
 
 test('drops a Contents section made only of same-page links', () => {
@@ -162,8 +162,8 @@ test('keeps a Contents section made of cross-page links', () => {
   const src = '# T\n\nIntro.\n\n## Contents\n\n- [Install](installation.md)\n- [Held](web-interface.md#held-for-review)\n\n## Next\n';
   const { body } = transformMarkdown(src, 'README.md');
   expect(body).toContain('## Contents');
-  expect(body).toContain('[Install](/installation/)');
-  expect(body).toContain('[Held](/web-interface/#held-for-review)');
+  expect(body).toContain('[Install](/docs/installation/)');
+  expect(body).toContain('[Held](/docs/web-interface/#held-for-review)');
 });
 
 test('throws on a video line with no matching table row', () => {
@@ -249,7 +249,7 @@ test('archive reports get dated slugs and an index page', () => {
   const index = renderPage(archiveIndex(['2026-08-23', '2026-05-16']));
   expect(index).toContain('slug: benchmarks/llm/archive');
   expect(index).toContain('  label: "Overview"');
-  expect(index).toContain('- [2026-08-23](/benchmarks/llm/archive/2026-08-23/)');
+  expect(index).toContain('- [2026-08-23](/docs/benchmarks/llm/archive/2026-08-23/)');
   expect(index).toContain('head:\n  - tag: meta\n    attrs:\n      name: robots\n      content: noindex, follow');
 });
 
@@ -263,7 +263,7 @@ test('referenced images are collected for copying and a missing same-page anchor
   const src = '# R\n\n## Key\n\nSee [Key](#key) and [Gone](#gone).\n\n![Chart](charts/pareto.png)\n';
   const page = transformMarkdown(src, 'benchmark/results/report.md', [], bench('jev', 'benchmarks/jev/results', { assets }));
   expect(page.body).toContain('[Key](#key) and Gone.');
-  expect(page.body).toContain('![Chart](/benchmarks/jev/results/charts/pareto.png)');
+  expect(page.body).toContain('![Chart](/docs/benchmarks/jev/results/charts/pareto.png)');
   expect([...assets]).toEqual([['benchmark/results/charts/pareto.png', '/benchmarks/jev/results/charts/pareto.png']]);
 });
 
@@ -282,4 +282,12 @@ test('a link that climbs out of the repo becomes plain text and is reported', ()
 
 test('a missing archive directory yields no dates', () => {
   expect(archiveDates('/nonexistent/archive')).toEqual([]);
+});
+
+test('sitemapEntry names a written page by its route and leaves noindex pages out', () => {
+  const page = (frontmatter) => ({ frontmatter });
+  expect(sitemapEntry('index.md', page({ lastUpdated: '2026-12-01' }))).toEqual([{ name: '', lastmod: '2026-12-01' }]);
+  expect(sitemapEntry('api/index.md', page({}))).toEqual([{ name: 'api', lastmod: undefined }]);
+  expect(sitemapEntry('podcasting-2.0.md', page({}))).toEqual([{ name: 'podcasting-2.0', lastmod: undefined }]);
+  expect(sitemapEntry('benchmarks/llm/archive/index.md', page({ noindex: true }))).toEqual([]);
 });

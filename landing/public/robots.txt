@@ -7,3 +7,4 @@ Allow: /
 Content-Signal: ai-train=no, search=yes, ai-input=yes
 
 Sitemap: https://minuspod.app/sitemap.xml
+Sitemap: https://minuspod.app/docs/sitemap.xml
