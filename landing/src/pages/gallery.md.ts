@@ -6,7 +6,7 @@ import { formatLength, videoUrl, watchPath } from '../lib/video';
 export const GET: APIRoute = ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
   const lines = ['# Gallery', '', 'Videos and screenshots of MinusPod.', '', '## Videos', ''];
-  for (const v of videos) lines.push(`- ${v.pageTitle} (${formatLength(v.seconds)}): ${v.description} Page: ${abs(watchPath(v.name))} Video: ${abs(videoUrl(v.name))}`);
+  for (const v of videos) lines.push(`- ${v.pageTitle} (${formatLength(v.seconds)}): ${v.summary} Page: ${abs(watchPath(v.name))} Video: ${abs(videoUrl(v.name))}`);
   lines.push('', '## Screenshots');
   for (const g of screenshots) {
     lines.push('', `### ${g.label}`, '');
