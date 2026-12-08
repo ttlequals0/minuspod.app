@@ -1,5 +1,7 @@
 import type { APIRoute } from 'astro';
 import lastmod from '../generated/lastmod.json';
+import docsPages from '../../../shared/generated/docs-pages.json';
+import { DOCS_BASE } from '../../../shared/social.mjs';
 import { sitemapResponse } from '../../../shared/sitemap.mjs';
 
 type Page = { getStaticPaths: () => { params: Record<string, string> }[] };
@@ -17,5 +19,7 @@ export const GET: APIRoute = async ({ site }) => {
       return getStaticPaths().map(({ params }) => name.replace(/\[(?:\.\.\.)?(\w+)\]/g, (m, key) => params[key]));
     }),
   );
-  return sitemapResponse(site!, pages.flat(), lastmod);
+  // the docs are another Worker on this host; prepare-docs lists their pages
+  const docs = docsPages.map(({ name, lastmod }) => [`${DOCS_BASE.slice(1)}${name && `/${name}`}`, lastmod]);
+  return sitemapResponse(site!, [...pages.flat(), ...docs.map(([name]) => name)], { ...lastmod, ...Object.fromEntries(docs) });
 };

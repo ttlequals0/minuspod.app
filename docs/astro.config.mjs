@@ -5,9 +5,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beaconToken } from '../shared/beacon.mjs';
 import { collapseGroups, presentPages } from '../shared/sidebar.mjs';
 import { REPO_URL } from '../shared/repo.mjs';
-import { SITE_NAME } from '../shared/social.mjs';
 import { benchmarkSidebar, isArchivePath } from '../shared/benchmark-pages.mjs';
-import { SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL, hasSocialImage } from '../shared/social.mjs';
+import { DOCS_BASE, LANDING_SITE, SITE_NAME, SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL, hasSocialImage } from '../shared/social.mjs';
 
 function beaconHead() {
   const token = beaconToken(process.env.PUBLIC_CF_BEACON_TOKEN_DOCS);
@@ -99,10 +98,13 @@ function socialImageHead() {
 }
 
 export default defineConfig({
-  site: 'https://docs.minuspod.app',
+  site: LANDING_SITE,
+  base: DOCS_BASE,
+  // nested, so the Worker's asset paths match the URLs
+  outDir: `./dist${DOCS_BASE}`,
   integrations: [
     // replaces the sitemap Starlight would add; the archive pages are noindex (prepare-docs)
-    sitemap({ filter: (page) => !isArchivePath(new URL(page).pathname) }),
+    sitemap({ filter: (page) => !isArchivePath(new URL(page).pathname.slice(DOCS_BASE.length)) }),
     starlight({
       routeMiddleware: './src/routeData.mjs',
       components: {
@@ -125,8 +127,8 @@ export default defineConfig({
         './src/styles/theme.css',
       ],
       head: [
-        { tag: 'link', attrs: { rel: 'icon', href: '/favicon.ico', sizes: '32x32' } },
-        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' } },
+        { tag: 'link', attrs: { rel: 'icon', href: `${DOCS_BASE}/favicon.ico`, sizes: '32x32' } },
+        { tag: 'link', attrs: { rel: 'apple-touch-icon', href: `${DOCS_BASE}/apple-touch-icon.png` } },
         ...socialImageHead(),
         ...beaconHead(),
       ],

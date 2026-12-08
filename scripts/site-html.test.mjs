@@ -11,7 +11,7 @@ function page(path) {
 }
 
 const html = page('../landing/dist/index.html');
-const docsHtml = page('../docs/dist/index.html');
+const docsHtml = page('../docs/dist/docs/index.html');
 const defaultPressed = new RegExp(`data-theme-pair="${DEFAULT_PAIR}"[^>]*aria-pressed="true"`);
 
 describe.skipIf(!html)('landing built html (build landing first)', () => {
@@ -71,7 +71,7 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
   test('the home page carries the README sections with poster links and no player', () => {
     for (const h of ['Features', 'How it works', 'Requirements', 'Quick start']) expect(html).toMatch(new RegExp(`<h2 id="[^"]+">${h}</h2>`));
     expect(html).toMatch(/<a href="https:\/\/minuspod\.app\/watch\/how-it-works\/"><img src="https:\/\/minuspod\.app\/videos\/how-it-works-landscape\.jpg" alt="Play video: How it works"/);
-    expect(html).toContain('href="https://docs.minuspod.app/how-it-works/"');
+    expect(html).toContain('href="https://minuspod.app/docs/how-it-works/"');
     expect(html).not.toMatch(/<video\b/);
     const twin = readFileSync(new URL('../landing/dist/index.md', import.meta.url), 'utf8');
     expect(twin).toContain('](https://minuspod.app/watch/how-it-works/)');
@@ -86,12 +86,10 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
     expect(ld.mainEntity.map((e) => [e.name, e.acceptedAnswer.text])).toEqual(items.map((m) => [m[1], m[2].trim()]));
   });
 
-  test('both sitemaps date their pages and both sites serve the IndexNow key', () => {
-    for (const site of ['landing', 'docs']) {
-      const read = (f) => readFileSync(new URL(`../${site}/dist/${f}`, import.meta.url), 'utf8');
-      expect(read('sitemap.xml')).toMatch(/\/<\/loc><lastmod>\d{4}-\d\d-\d\d/);
-      expect(read(`${INDEXNOW_KEY}.txt`)).toBe(INDEXNOW_KEY);
-    }
+  test('both sitemaps date their pages and the landing site serves the IndexNow key', () => {
+    const read = (f) => readFileSync(new URL(`../${f}`, import.meta.url), 'utf8');
+    for (const dir of ['landing/dist', 'docs/dist/docs']) expect(read(`${dir}/sitemap.xml`)).toMatch(/\/<\/loc><lastmod>\d{4}-\d\d-\d\d/);
+    expect(read(`landing/dist/${INDEXNOW_KEY}.txt`)).toBe(INDEXNOW_KEY);
   });
 
   test('a watch page serves one video with VideoObject markup and the gallery links it', () => {
@@ -121,7 +119,7 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
 
 describe.skipIf(!docsHtml)('docs built html (build docs first)', () => {
   test('a docs page serves a poster link to the watch page and no player', () => {
-    const doc = page('../docs/dist/how-it-works/index.html');
+    const doc = page('../docs/dist/docs/how-it-works/index.html');
     expect(doc).toContain('<a href="https://minuspod.app/watch/how-it-works/" data-video="https://minuspod.app/videos/minuspod-how-it-works-landscape.mp4"');
     expect(doc).not.toContain('<video');
   });
@@ -152,12 +150,12 @@ describe.skipIf(!docsHtml)('docs built html (build docs first)', () => {
   });
 
   test('no docs title tag is longer than 70 characters', () => {
-    const pages = readdirSync(new URL('../docs/dist/', import.meta.url), { recursive: true }).filter((p) => p.endsWith('index.html'));
+    const pages = readdirSync(new URL('../docs/dist/docs/', import.meta.url), { recursive: true }).filter((p) => p.endsWith('index.html'));
     // the built title is entity-encoded; measure the text a browser shows
     const entities = { amp: '&', lt: '<', gt: '>', quot: '"', '#39': "'" };
     const decode = (t) => t.replace(/&(amp|lt|gt|quot|#39);/g, (m, e) => entities[e]);
     const long = pages
-      .map((p) => [p, decode(/<title>([^<]*)<\/title>/.exec(page(`../docs/dist/${p}`))?.[1] ?? '')])
+      .map((p) => [p, decode(/<title>([^<]*)<\/title>/.exec(page(`../docs/dist/docs/${p}`))?.[1] ?? '')])
       .filter(([, t]) => t.length > 70);
     expect(pages.length).toBeGreaterThan(50);
     expect(long).toEqual([]);

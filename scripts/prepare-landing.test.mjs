@@ -130,7 +130,7 @@ const README = ['intro', '', 'https://github.com/user-attachments/assets/aaa', '
 test('homeMarkdown keeps the listed README sections with site links and poster links', () => {
   const md = homeMarkdown(README, [{ name: 'how-it-works', title: 'How it works' }]);
   expect(md.startsWith('## Features\n\n### Ad detection\n')).toBe(true);
-  expect(md).toContain('[How it works](https://docs.minuspod.app/how-it-works/#detect), [patterns](https://github.com/ttlequals0/MinusPod/blob/main/patterns/README.md)');
+  expect(md).toContain('[How it works](https://minuspod.app/docs/how-it-works/#detect), [patterns](https://github.com/ttlequals0/MinusPod/blob/main/patterns/README.md)');
   expect(md).toContain('[![Play video: How it works](https://minuspod.app/videos/how-it-works-landscape.jpg)](https://minuspod.app/watch/how-it-works/)');
   expect(md).toContain('```bash\n**not a heading**\n```');
   expect(md).not.toMatch(/intro|License|MIT|user-attachments/);

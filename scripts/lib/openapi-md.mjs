@@ -1,5 +1,6 @@
 // Starlight pages from an OpenAPI document: one page per tag, one for the component schemas, an index.
 import { describeText, fenceMask, firstParagraph, headingSlug } from './md.mjs';
+import { DOCS_BASE } from '../../shared/social.mjs';
 
 const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 
@@ -8,7 +9,7 @@ const METHODS = ['get', 'post', 'put', 'patch', 'delete'];
 const BRANDS = { YouTube: 'YouTube' };
 export const tagTitle = (name) => BRANDS[name] ?? name.replace(/([a-z0-9])([A-Z])/g, '$1 $2');
 export const tagSlug = (name) => tagTitle(name).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/^-|-$/g, '');
-const apiHref = (slug) => `/api/${slug}/`;
+const apiHref = (slug) => `${DOCS_BASE}/api/${slug}/`;
 
 // spec prose is Markdown, but placeholders such as <slug> outside code spans would parse as HTML
 export const prose = (s) =>
@@ -153,7 +154,7 @@ export function apiPages(spec, version) {
     `All paths below are relative to \`${spec.servers?.[0]?.url ?? '/api/v1'}\` on your MinusPod host. Every endpoint needs the session unless it says otherwise.`,
     '',
     ...schemes.flatMap((s) => (s.description ? [prose(s.description.trim()), ''] : [])),
-    `The machine-readable spec is [openapi.yaml](/openapi.yaml) or [openapi.json](/openapi.json), version ${version}. [API and webhooks](/api-and-webhooks/) covers authentication, CSRF and webhooks.`,
+    `The machine-readable spec is [openapi.yaml](${DOCS_BASE}/openapi.yaml) or [openapi.json](${DOCS_BASE}/openapi.json), version ${version}. [API and webhooks](${DOCS_BASE}/api-and-webhooks/) covers authentication, CSRF and webhooks.`,
     '',
     table(['Group', 'Endpoints', 'Description'], tags.map((t) => [`[${tagTitle(t.name)}](${apiHref(t.slug)})`, t.ops.length, t.summary])),
   ];

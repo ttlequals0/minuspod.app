@@ -10,7 +10,7 @@ import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
 import { parse as parseYaml } from 'yaml';
 import { REPO_URL } from '../shared/repo.mjs';
-import { LANDING_SITE, SITE_NAME } from '../shared/social.mjs';
+import { DOCS_BASE, LANDING_SITE, SITE_NAME } from '../shared/social.mjs';
 
 const GH_JEV = 'https://github.com/ttlequals0/MinusPodJev';
 const STATIC_DIRS = ['images', 'screenshots', 'schemas', 'examples'];
@@ -67,7 +67,7 @@ export const archiveIndex = (dates) => ({
     sidebar: { label: 'Overview', order: 0 },
     noindex: true,
   },
-  body: `The current run is on the [results page](/${RESULTS_SLUG}/).\n\n${dates.map((d) => `- [${d}](/${ARCHIVE_SLUG}/${d}/)`).join('\n')}\n`,
+  body: `The current run is on the [results page](${DOCS_BASE}/${RESULTS_SLUG}/).\n\n${dates.map((d) => `- [${d}](${DOCS_BASE}/${ARCHIVE_SLUG}/${d}/)`).join('\n')}\n`,
 });
 
 export function rewriteLink(href, fromRel, source = DOCS) {
@@ -131,16 +131,19 @@ const attr = (t) => t.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</
 const videoElement = ({ name, title }) =>
   `<a href="${LANDING_SITE}/watch/${name}/" data-video="${LANDING_SITE}/videos/minuspod-${name}-landscape.mp4" data-title="${attr(title)}"><img src="${LANDING_SITE}/videos/${name}-landscape.jpg" alt="Play video: ${attr(title)}" width="1920" height="1080" loading="lazy"></a>`;
 
+// rewriteLink answers with paths from the docs root; the pages are served under DOCS_BASE
+const mounted = (target) => (target?.startsWith('/') ? DOCS_BASE + target : target);
+
 const rewriteLinks = (text, fromRel, source) =>
   text.replace(LINK_RE, (m, bang, label, href, title = '') => {
-    const target = rewriteLink(href, fromRel, source);
+    const target = mounted(rewriteLink(href, fromRel, source));
     const inner = rewriteLinks(label, fromRel, source);
     return target === null ? inner : `${bang}[${inner}](${target}${title})`;
   });
 
 const rewriteAttrs = (text, fromRel, source) =>
   text.replace(ATTR_RE, (m, attr, val) => {
-    const link = (u) => rewriteLink(u, fromRel, source) ?? u;
+    const link = (u) => mounted(rewriteLink(u, fromRel, source)) ?? u;
     const next = attr === 'srcset' ? mapSrcset(val, link) : link(val);
     return `${attr}="${next}"`;
   });
@@ -285,6 +288,10 @@ export function listMarkdown(docsDir, rel = '') {
   });
 }
 
+// a written page as the landing sitemap lists it: its route ('' is the docs index) and source date
+export const sitemapEntry = (out, { frontmatter }) =>
+  frontmatter.noindex ? [] : [{ name: out.replace(/(^|\/)index\.md$|\.md$/, ''), lastmod: frontmatter.lastUpdated }];
+
 const outputPath = (rel) => (/readme\.md$/i.test(rel) ? posix.join(pageKey(rel), 'index.md') : `${pageKey(rel)}.md`);
 
 if (isMain(import.meta.url)) {
@@ -295,6 +302,12 @@ if (isMain(import.meta.url)) {
   const videos = videoIndex(readFileSync(join(docsDir, VIDEOS_README), 'utf8'));
 
   resetDir(outDir);
+  const listed = [];
+  const write = (out, page) => {
+    mkdirSync(dirname(join(outDir, out)), { recursive: true });
+    writeFileSync(join(outDir, out), renderPage(page));
+    listed.push(...sitemapEntry(out, page));
+  };
   const dates = archiveDates(join(main, ARCHIVE_DIR));
   const pages = { main: { ...BENCHMARK_PAGES.main, ...archivePages(dates) }, jev: BENCHMARK_PAGES.jev };
   const files = listMarkdown(docsDir);
@@ -303,10 +316,7 @@ if (isMain(import.meta.url)) {
   for (const rel of files) {
     const page = transformMarkdown(readFileSync(join(docsDir, rel), 'utf8'), rel, videos, { ...DOCS, pages });
     page.frontmatter.lastUpdated = commitDates.get(`docs/${rel}`);
-    const out = outputPath(rel);
-    const dest = join(outDir, out);
-    mkdirSync(dirname(dest), { recursive: true });
-    writeFileSync(dest, renderPage(page));
+    write(outputPath(rel), page);
   }
 
   for (const name of STATIC_DIRS) {
@@ -328,9 +338,7 @@ if (isMain(import.meta.url)) {
       if (cfg.long) page.frontmatter.tableOfContents = true;
       if (cfg.sidebar) page.frontmatter.sidebar = cfg.sidebar;
       if (cfg.noindex) page.frontmatter.noindex = true;
-      const out = `${cfg.slug}.md`;
-      mkdirSync(dirname(join(outDir, out)), { recursive: true });
-      writeFileSync(join(outDir, out), renderPage(page));
+      write(`${cfg.slug}.md`, page);
       benchmarkPages++;
       for (const [asset, publicPath] of assets) {
         const dest = join(root, 'docs/public', publicPath);
@@ -339,8 +347,7 @@ if (isMain(import.meta.url)) {
       }
     }
   }
-  mkdirSync(join(outDir, ARCHIVE_SLUG), { recursive: true });
-  writeFileSync(join(outDir, `${ARCHIVE_SLUG}/index.md`), renderPage(archiveIndex(dates)));
+  write(`${ARCHIVE_SLUG}/index.md`, archiveIndex(dates));
 
   // the app serves its spec with the running version; the docs copy carries the release it was built from
   const version = /__version__ = "([^"]+)"/.exec(readFileSync(join(main, 'version.py'), 'utf8'))?.[1];
@@ -350,8 +357,11 @@ if (isMain(import.meta.url)) {
   const spec = parseYaml(specText);
   writeFileSync(join(root, 'docs/public/openapi.json'), JSON.stringify(spec, null, 2) + '\n');
   const api = apiPages(spec, version);
-  mkdirSync(join(outDir, 'api'), { recursive: true });
-  for (const page of api) writeFileSync(join(outDir, page.path), renderPage(page));
+  for (const page of api) write(page.path, page);
+
+  // the landing sitemap lists the docs pages too
+  mkdirSync(join(root, 'shared/generated'), { recursive: true });
+  writeFileSync(join(root, 'shared/generated/docs-pages.json'), JSON.stringify(listed, null, 2) + '\n');
 
   const assets = join(root, 'docs/src/assets/generated');
   mkdirSync(assets, { recursive: true });

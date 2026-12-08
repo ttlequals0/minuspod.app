@@ -60,8 +60,8 @@ const spec = {
 
 describe('typeOf', () => {
   it('links refs, spells arrays, enums, constants and nullables', () => {
-    expect(typeOf(spec, { $ref: '#/components/schemas/Feed' })).toBe('[Feed](/api/schemas/#feed)');
-    expect(typeOf(spec, { type: 'array', items: { $ref: '#/components/schemas/Error' } })).toBe('array of [Error](/api/schemas/#error)');
+    expect(typeOf(spec, { $ref: '#/components/schemas/Feed' })).toBe('[Feed](/docs/api/schemas/#feed)');
+    expect(typeOf(spec, { type: 'array', items: { $ref: '#/components/schemas/Error' } })).toBe('array of [Error](/docs/api/schemas/#error)');
     expect(typeOf(spec, { type: 'string', enum: ['a', 'b'], format: 'date-time' })).toBe('string (date-time), one of `a`, `b`');
     expect(typeOf(spec, { type: 'integer', const: 255 })).toBe('constant `255`');
     expect(typeOf(spec, { type: ['object', 'null'] })).toBe('object or null');
@@ -76,7 +76,7 @@ describe('propertyItems', () => {
     expect(items).toEqual([
       '- `slug` (string)',
       '- `mode` (string, one of `standard`, `keep`): Default `standard`.',
-      '- `episodes` (array of [Error](/api/schemas/#error))',
+      '- `episodes` (array of [Error](/docs/api/schemas/#error))',
       '- `stats` (object)',
       '- `stats.total` (integer)',
     ]);
@@ -90,8 +90,8 @@ describe('operationMarkdown', () => {
     const md = operationMarkdown(spec, 'get', '/feeds/{slug}', { ...get, parameters: [...spec.paths['/feeds/{slug}'].parameters, ...get.parameters] }).join('\n');
     expect(md).toContain('## GET /feeds/{slug}\n\nGet a single feed\n\nReturns one feed.');
     expect(md).toContain('### Parameters\n\n- `slug` (path, string, required): Feed slug (overrides)\n\n### Responses');
-    expect(md).toContain('| 200 | Feed details | [Feed](/api/schemas/#feed) |');
-    expect(md).toContain('| 404 | Not found | [Error](/api/schemas/#error) |');
+    expect(md).toContain('| 200 | Feed details | [Feed](/docs/api/schemas/#feed) |');
+    expect(md).toContain('| 404 | Not found | [Error](/docs/api/schemas/#error) |');
     expect(md).not.toContain('response body');
   });
   it('marks public endpoints and expands inline request and response objects', () => {
@@ -113,15 +113,15 @@ describe('apiPages', () => {
     const index = pages[0].body;
     expect(index).toContain('version 9.9.9');
     expect(index).toContain('Session cookie from login.');
-    expect(index).toContain('| [Feeds](/api/feeds/) | 2 | Podcast feed management |');
+    expect(index).toContain('| [Feeds](/docs/api/feeds/) | 2 | Podcast feed management |');
     expect(pages[1].frontmatter).toEqual({ title: 'Feeds', description: 'Podcast feed management', sidebar: { order: 1 }, tableOfContents: true });
     expect(pages[2].frontmatter.description).toBe('1 endpoint');
-    expect(index).toContain('| [Auth](/api/auth/) | 1 |  |');
+    expect(index).toContain('| [Auth](/docs/api/auth/) | 1 |  |');
   });
   it('renders component schemas, allOf included, with anchors matching the links', () => {
     const schemas = pages.at(-1).body;
     expect(schemas).toContain('## Feed\n\nA feed.\n\n- `slug` (string)\n');
-    expect(schemas).toContain('## Tuned\n\nIncludes every field of [Feed](/api/schemas/#feed).\n\n- `max` (constant `255`)\n');
+    expect(schemas).toContain('## Tuned\n\nIncludes every field of [Feed](/docs/api/schemas/#feed).\n\n- `max` (constant `255`)\n');
   });
   it('ends every body with one newline and no blank runs', () => {
     expect(pages[0].body.endsWith('|\n')).toBe(true);
@@ -138,7 +138,7 @@ it('describes maps and arrays of composed objects', () => {
   expect(schemaBlock(spec, { type: 'array', items: { allOf: [{ $ref: '#/components/schemas/Error' }, { type: 'object', properties: { n: { type: 'integer' } } }] } })).toEqual([
     'Array of:',
     '',
-    'Includes every field of [Error](/api/schemas/#error).',
+    'Includes every field of [Error](/docs/api/schemas/#error).',
     '',
     '- `n` (integer)',
     '',

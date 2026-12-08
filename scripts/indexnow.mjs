@@ -1,18 +1,16 @@
 // Tells IndexNow (Bing and the engines that share it) which pages a deploy changed.
-// `plan` runs before the deploy and compares the built sitemaps with the live ones; `send` runs after it.
+// `plan` runs before the deploy and compares the built sitemap with the live one; `send` runs after it.
 import { readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { isMain } from './lib/cli.mjs';
 import { repoRoot } from './lib/main-dir.mjs';
-import { DOCS_SITE, LANDING_SITE } from '../shared/social.mjs';
+import { LANDING_SITE } from '../shared/social.mjs';
 
-// public by design: each site serves it at /<key>.txt to prove the submitter owns the host
+// public by design: the landing site serves it at /<key>.txt to prove the submitter owns the host
 export const INDEXNOW_KEY = '7f82afec02131148a92920b4840aec18';
-const SITES = [
-  { origin: LANDING_SITE, dist: 'landing/dist' },
-  { origin: DOCS_SITE, dist: 'docs/dist' },
-];
+// the landing sitemap lists the docs pages too
+const SITES = [{ origin: LANDING_SITE, dist: 'landing/dist' }];
 const PLAN = join(tmpdir(), 'minuspod-indexnow.json');
 
 // loc -> lastmod ('' when the page has none)

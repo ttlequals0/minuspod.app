@@ -94,8 +94,16 @@ test('sidebarProblems reports a missing dist dir', () => {
 });
 
 test('check resolves a trailing-slash URL to a flat html file', () => {
-  const docs = tree({ '404.html': '<link rel="canonical" href="https://docs.minuspod.app/404/">' });
-  expect(check(docs, new Map([['https://docs.minuspod.app', docs]]))).toEqual([]);
+  const docs = tree({ '404.html': '<link rel="canonical" href="https://docs.example/404/">' });
+  expect(check(docs, new Map([['https://docs.example', docs]]))).toEqual([]);
+});
+
+test('check resolves links to a site mounted under a path of its host', () => {
+  const docs = tree({ 'docs/index.html': '<h2 id="top"></h2><a href="/docs/api/">a</a><a href="https://site.example/">home</a>', 'docs/api/index.html': '' });
+  const landing = tree({ 'index.html': '<a href="https://site.example/docs/api/">a</a><a href="https://site.example/docs#top">b</a><a href="https://site.example/docs/nope/">c</a>' });
+  const hosts = new Map([['https://site.example/docs', docs], ['https://site.example', landing]]);
+  expect(check(docs, hosts)).toEqual([]);
+  expect(check(landing, hosts)).toEqual([expect.stringContaining('href="https://site.example/docs/nope/"')]);
 });
 
 test('pagePath maps built files to the URL they answer to', () => {
@@ -143,6 +151,44 @@ test('agentProblems is clean for a complete site', () => {
   expect(agentProblems(site({ 'dist/sitemap-0.xml': SITEMAP }), 'https://site.example', hosts)).toEqual([]);
 });
 
+test('agentProblems checks a mounted site in its directory and robots.txt at the host root', () => {
+  const DOCS_LOCS = '<url><loc>https://site.example/docs/</loc></url><url><loc>https://site.example/docs/api/</loc></url>';
+  const root = site({
+    'dist/robots.txt': 'Content-Signal: search=yes\nSitemap: https://site.example/sitemap.xml\nSitemap: https://site.example/docs/sitemap.xml\n',
+    'dist/sitemap.xml': SITEMAP.replace('</urlset>', `${DOCS_LOCS}</urlset>`),
+  });
+  const mounted = (extra = {}) =>
+    join(
+      tree(Object.fromEntries(Object.entries({
+        'dist/docs/index.html': '',
+        'dist/docs/api/index.html': '',
+        'dist/docs/index.md': '',
+        'dist/docs/api.md': '',
+        'dist/docs/sitemap.xml': `<urlset>${DOCS_LOCS}</urlset>`,
+        'dist/docs/_astro/a.css': '',
+        'wrangler.jsonc': '{ "assets": { "run_worker_first": ["/*", "!/docs/_astro/*", "!/docs/*.xml"] } }',
+        ...extra,
+      }).filter(([, body]) => body !== null))),
+      'dist',
+    );
+  const at = (dist, rootDist = root) => agentProblems(dist, 'https://site.example/docs', new Map([['https://site.example/docs', dist], ['https://site.example', rootDist]]));
+  expect(at(mounted())).toEqual([]);
+  expect(at(mounted(), site())).toEqual([
+    'agent: robots.txt lacks the Sitemap line',
+    'agent: the host sitemap.xml lacks https://site.example/docs/',
+    'agent: the host sitemap.xml lacks https://site.example/docs/api/',
+  ]);
+  // the host sitemap may list the mounted pages, but only ones that exist
+  const hosts = (dist) => new Map([['https://site.example/docs', dist], ['https://site.example', root]]);
+  expect(agentProblems(root, 'https://site.example', hosts(mounted()))).toEqual([]);
+  expect(agentProblems(root, 'https://site.example', hosts(mounted({ 'dist/docs/api/index.html': null, 'dist/docs/api.md': null })))).toEqual(['agent: sitemap.xml lists https://site.example/docs/api/']);
+  expect(agentProblems(root, 'https://site.example', hosts(mounted({ 'dist/docs/api/index.html': '<meta name="robots" content="noindex">' })))).toEqual(['agent: sitemap.xml lists noindex page https://site.example/docs/api/']);
+  expect(at(mounted({ 'wrangler.jsonc': '{ "assets": { "run_worker_first": ["!/docs/*.svg", "!/docs/pagefind/*"] } }' }))).toEqual([
+    'agent: run_worker_first excludes nothing with !/docs/*.svg',
+    'agent: run_worker_first excludes nothing with !/docs/pagefind/*',
+  ]);
+});
+
 test('agentProblems wants a noindex page out of the sitemap', () => {
   const hidden = { 'dist/old/index.html': '<meta name="robots" content="noindex, follow"/>', 'dist/old.md': '' };
   expect(agentProblems(site(hidden), 'https://site.example', hosts)).toEqual([]);
@@ -187,10 +233,11 @@ test('agentProblems reports a missing dist and an empty linkset', () => {
 test('workerFirstProblems flags exclusions that match nothing in the dist', () => {
   const dist = tree({ 'index.html': '', 'robots.txt': '', 'images/a.svg': '', 'flat.txt': '' });
   const config = join(dist, 'w.jsonc');
-  writeFileSync(config, '{ "assets": { "run_worker_first": ["/*", "!/images/*", "!/*.txt", "!/brand/*", "!/*.xml", "!/images/*.png", "!/odd"] } }');
+  writeFileSync(config, '{ "assets": { "run_worker_first": ["/*", "!/images/*", "!/*.txt", "!/brand/*", "!/*.xml", "!/images/*.png", "!/odd", "!/flat.txt", "!/a/**/b"] } }');
   expect(workerFirstProblems(dist, config)).toEqual([
     'agent: run_worker_first excludes nothing with !/brand/*',
     'agent: run_worker_first excludes nothing with !/*.xml',
     'agent: run_worker_first excludes nothing with !/images/*.png',
+    'agent: run_worker_first excludes nothing with !/odd',
   ]);
 });

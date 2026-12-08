@@ -5,6 +5,7 @@ import home from '../generated/home.md?raw';
 import { faq } from '../data/faq';
 import { formatLength, videoUrl, watchPath } from '../lib/video';
 import { REPO_URL } from '../../../shared/repo.mjs';
+import { DOCS_SITE } from '../../../shared/social.mjs';
 
 export const GET: APIRoute = ({ site }) => {
   const abs = (p: string) => new URL(p, site).href;
@@ -14,7 +15,7 @@ export const GET: APIRoute = ({ site }) => {
     '',
     pitch,
     '',
-    '- Documentation: https://docs.minuspod.app/',
+    `- Documentation: ${DOCS_SITE}/`,
     `- Source and releases: ${REPO_URL}`,
     '- Demo: https://demo.minuspod.app/',
     `- Gallery: ${abs('/gallery/')}`,

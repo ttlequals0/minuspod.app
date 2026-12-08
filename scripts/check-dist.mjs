@@ -5,6 +5,7 @@ import { parseArgs } from 'node:util';
 import { isMain } from './lib/cli.mjs';
 import { ATTR_RE, isExternalHref, srcsetUrls } from './lib/md.mjs';
 import { markdownPath } from '../shared/worker/agent.mjs';
+import { DOCS_BASE } from '../shared/social.mjs';
 
 function walk(dir) {
   return readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
@@ -50,15 +51,19 @@ function resolveTarget(distDir, pageFile, urlPath) {
 }
 
 // Returns [distDir, local path] for a root-relative, relative or mapped-host URL, or null to skip it.
+// A mapped origin may carry a path (a site mounted under one); the first match wins.
 function locate(value, root, hosts) {
   for (const [origin, dir] of hosts) {
     if (value === origin || value.startsWith(`${origin}/`) || value.startsWith(`${origin}#`)) {
       const rest = value.slice(origin.length);
-      return [resolve(dir), rest.startsWith('#') ? `/${rest}` : rest || '/'];
+      return [resolve(dir), basePath(origin) + (rest.startsWith('#') ? `/${rest}` : rest || '/')];
     }
   }
   return isExternalHref(value) ? null : [root, value];
 }
+
+// the path a site is mounted under, '' at the root of its host
+const basePath = (origin) => new URL(origin).pathname.replace(/\/$/, '');
 
 const META_IMAGE = /<meta\b[^>]*>/g;
 const META_IMAGE_KEY = /\b(?:property="og:image"|name="twitter:image")/;
@@ -131,50 +136,69 @@ const NOINDEX_RE = /<meta\s(?=[^>]*\bname=["']robots["'])[^>]*\bcontent=["'][^"'
 
 const locsIn = (xml) => new Set([...xml.matchAll(/<loc>([^<]*)<\/loc>/g)].map((m) => m[1]));
 
-// every run_worker_first exclusion must still match something at the top of the dist
+// every run_worker_first exclusion must still match something in the dist
 export function workerFirstProblems(distDir, config) {
   const root = resolve(distDir);
   const top = readdirSync(root);
   const problems = [];
   for (const pattern of JSON.parse(stripJsonc(readFileSync(config, 'utf8'))).assets?.run_worker_first ?? []) {
-    const m = /^!\/(?:([^/*]+)\/)?\*(?:\.(\w+))?$/.exec(pattern);
-    if (!m) continue;
-    const [, dir, ext] = m;
+    if (!pattern.startsWith('!/')) continue;
+    const m = /^!\/((?:[^/*]+\/)*)\*(?:\.(\w+))?$/.exec(pattern);
+    // other glob shapes are not checked; a pattern without one names a file
+    if (!m && pattern.includes('*')) continue;
+    const [, dir, ext] = m ?? [];
     const names = dir ? (isFile(join(root, dir)) || !existsSync(join(root, dir)) ? null : readdirSync(join(root, dir))) : top;
-    const hit = names && (!ext || names.some((n) => n.endsWith(`.${ext}`)));
+    const hit = m ? names && (!ext || names.some((n) => n.endsWith(`.${ext}`))) : isFile(join(root, pattern.slice(2)));
     if (!hit) problems.push(`agent: run_worker_first excludes nothing with ${pattern}`);
   }
   return problems;
 }
 
-// robots.txt, sitemap.xml, Markdown twins and the API catalog for one site at its origin
+// robots.txt, sitemap.xml, Markdown twins and the API catalog for one site at its origin. A site
+// mounted under a path is built into that directory of its dist, and its host's root site carries
+// the robots.txt and the API catalog.
 export function agentProblems(distDir, origin, hosts = new Map()) {
   const root = resolve(distDir);
+  const host = new URL(origin).origin;
+  const base = basePath(origin);
+  const hostDir = base ? hosts.get(host) : root;
   if (!existsSync(root)) return [`agent: ${distDir} missing`];
   const problems = [];
-  const read = (rel) => (isFile(join(root, rel)) ? readFileSync(join(root, rel), 'utf8') : null);
-  const robots = read('robots.txt') ?? '';
+  const read = (rel, dir = root) => (isFile(join(dir, rel)) ? readFileSync(join(dir, rel), 'utf8') : null);
+  const robots = (hostDir && read('robots.txt', hostDir)) ?? '';
   if (!robots.includes(`Sitemap: ${origin}/sitemap.xml`)) problems.push('agent: robots.txt lacks the Sitemap line');
   if (!/^Content-Signal: /m.test(robots)) problems.push('agent: robots.txt lacks Content-Signal');
 
   const files = walk(root).filter((p) => !p.endsWith('404.html'));
   const pages = new Set(files.map((p) => pagePath(root, p)));
   const noindex = new Set(files.filter((p) => NOINDEX_RE.test(readFileSync(p, 'utf8'))).map((p) => pagePath(root, p)));
-  const locs = locsIn(read('sitemap.xml') ?? '');
+  const locs = locsIn(read(`${base}/sitemap.xml`) ?? '');
   for (const p of pages) {
     if (noindex.has(p)) {
-      if (locs.has(origin + p)) problems.push(`agent: sitemap.xml lists noindex page ${p}`);
-    } else if (!locs.has(origin + p)) problems.push(`agent: sitemap.xml missing ${p}`);
-    if (!isFile(join(root, markdownPath(p)))) problems.push(`agent: no markdown twin for ${p}`);
+      if (locs.has(host + p)) problems.push(`agent: sitemap.xml lists noindex page ${p}`);
+    } else if (!locs.has(host + p)) problems.push(`agent: sitemap.xml missing ${p}`);
+    if (!isFile(join(root, markdownPath(p, base)))) problems.push(`agent: no markdown twin for ${p}`);
   }
-  for (const loc of locs) if (!loc.startsWith(origin) || !pages.has(loc.slice(origin.length))) problems.push(`agent: sitemap.xml lists ${loc}`);
+  for (const loc of locs) {
+    // a page of a site mounted on this host is looked up in that site's dist
+    const [dir, local] = locate(loc, root, hosts) ?? [];
+    const mounted = dir && dir !== root;
+    const found = mounted ? resolveTarget(dir, join(dir, 'index.html'), local) : loc.startsWith(host) && pages.has(loc.slice(host.length));
+    if (!found) problems.push(`agent: sitemap.xml lists ${loc}`);
+    else if (mounted && NOINDEX_RE.test(readFileSync(found, 'utf8'))) problems.push(`agent: sitemap.xml lists noindex page ${loc}`);
+  }
+  // the sitemap at the root of the host lists a mounted site's pages too
+  if (base) {
+    const hostLocs = locsIn((hostDir && read('sitemap.xml', hostDir)) ?? '');
+    for (const loc of locs.difference(hostLocs)) problems.push(`agent: the host sitemap.xml lacks ${loc}`);
+  }
   // Starlight writes its own sitemap-0.xml; the two must agree
-  const auto = read('sitemap-0.xml');
+  const auto = read(`${base}/sitemap-0.xml`);
   if (auto) for (const loc of locsIn(auto).symmetricDifference(locs)) problems.push(`agent: sitemap-0.xml and sitemap.xml differ on ${loc}`);
 
   let catalog;
   try {
-    catalog = JSON.parse(read('.well-known/api-catalog') ?? '');
+    if (!base) catalog = JSON.parse(read('.well-known/api-catalog') ?? '');
   } catch {
     problems.push('agent: .well-known/api-catalog missing or not JSON');
   }
@@ -187,7 +211,7 @@ export function agentProblems(distDir, origin, hosts = new Map()) {
       if (located && !resolveTarget(located[0], join(root, 'index.html'), located[1])) problems.push(`agent: api-catalog href ${href}`);
     }
   }
-  if (!/^\/\.well-known\/api-catalog\n\s+Content-Type: application\/linkset\+json/m.test(read('_headers') ?? '')) problems.push('agent: _headers lacks the api-catalog Content-Type');
+  if (!base && !/^\/\.well-known\/api-catalog\n\s+Content-Type: application\/linkset\+json/m.test(read('_headers') ?? '')) problems.push('agent: _headers lacks the api-catalog Content-Type');
   const config = join(root, '..', 'wrangler.jsonc');
   if (isFile(config)) problems.push(...workerFirstProblems(root, config));
   return problems;
@@ -206,7 +230,8 @@ async function main() {
     bad = true;
   }
   const hosts = new Map();
-  for (const h of opts.host ?? []) {
+  // longest origin first, so a site mounted under a path is matched before its host
+  for (const h of (opts.host ?? []).toSorted((a, b) => b.length - a.length)) {
     const [origin, dir] = h.split('=');
     if (origin && dir) hosts.set(origin.replace(/\/$/, ''), dir);
     else bad = true;
@@ -228,7 +253,7 @@ async function main() {
   for (const [origin, dir] of hosts) problems.push(...agentProblems(dir, origin, hosts));
   if (opts.sidebar) {
     const { SIDEBAR } = await import(pathToFileURL(resolve(opts.sidebar)).href);
-    problems.push(...sidebarProblems(collectSlugs(SIDEBAR), positionals[0]));
+    problems.push(...sidebarProblems(collectSlugs(SIDEBAR), join(positionals[0], DOCS_BASE)));
   }
   for (const p of problems) console.log(p);
   console.log(`${problems.length} problems`);

@@ -1,13 +1,15 @@
-// RFC 9727 API catalog, served at /.well-known/api-catalog on both sites; _headers sets the linkset+json type
+// RFC 9727 API catalog, served at /.well-known/api-catalog by the landing site; _headers sets the linkset+json type
+import { DOCS_SITE } from './social.mjs';
+
 export const CATALOG = {
   linkset: [
     {
-      anchor: 'https://docs.minuspod.app/api-and-webhooks/',
+      anchor: `${DOCS_SITE}/api-and-webhooks/`,
       'service-desc': [
-        { href: 'https://docs.minuspod.app/openapi.yaml', type: 'application/yaml' },
-        { href: 'https://docs.minuspod.app/openapi.json', type: 'application/json' },
+        { href: `${DOCS_SITE}/openapi.yaml`, type: 'application/yaml' },
+        { href: `${DOCS_SITE}/openapi.json`, type: 'application/json' },
       ],
-      'service-doc': [{ href: 'https://docs.minuspod.app/api-and-webhooks/', type: 'text/html' }],
+      'service-doc': [{ href: `${DOCS_SITE}/api-and-webhooks/`, type: 'text/html' }],
     },
   ],
 };

@@ -38,6 +38,11 @@ describe('markdownPath', () => {
     expect(markdownPath('/specs/demo/')).toBe('/specs/demo.md');
     expect(markdownPath('/podcasting-2.0')).toBe('/podcasting-2.0.md');
   });
+  it('finds the index twin of a site mounted under a path', () => {
+    expect(markdownPath('/docs/', '/docs')).toBe('/docs/index.md');
+    expect(markdownPath('/docs', '/docs')).toBe('/docs/index.md');
+    expect(markdownPath('/docs/api/', '/docs')).toBe('/docs/api.md');
+  });
 });
 
 describe('negotiate', () => {
@@ -68,7 +73,7 @@ describe('pageHeaders', () => {
     const res = pageHeaders(html(200, { Vary: 'Accept-Encoding' }), '/gallery/', 'text/html');
     expect(res.headers.get('Vary')).toBe('Accept-Encoding');
     expect(res.headers.get('Link')).toBe(
-      '</.well-known/api-catalog>; rel="api-catalog", <https://docs.minuspod.app/openapi.yaml>; rel="service-desc"; type="application/yaml", <https://docs.minuspod.app/openapi.json>; rel="service-desc"; type="application/json", <https://docs.minuspod.app/api-and-webhooks/>; rel="service-doc", </gallery.md>; rel="alternate"; type="text/markdown"',
+      '</.well-known/api-catalog>; rel="api-catalog", <https://minuspod.app/docs/openapi.yaml>; rel="service-desc"; type="application/yaml", <https://minuspod.app/docs/openapi.json>; rel="service-desc"; type="application/json", <https://minuspod.app/docs/api-and-webhooks/>; rel="service-doc", </gallery.md>; rel="alternate"; type="text/markdown"',
     );
     expect(pageHeaders(html(), '/', null).headers.get('Link')).toContain('</index.md>; rel="alternate"');
   });
