@@ -11,6 +11,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'VideoObject',
   name: video.pageTitle,
+  // the caption describes the video; the summary is the search snippet
   description: video.description,
   thumbnailUrl: abs(poster),
   uploadDate: video.uploadDate,

@@ -21,7 +21,7 @@ function sectionRows(readme, heading) {
 // pageTitle and summary are what a watch page and its gallery card show to readers and search
 // engines; a video without a row in that table falls back to its name and description
 export function parseVideoTable(readme) {
-  const pages = new Map(sectionRows(readme, 'Titles on minuspod.app').map(([title, pageTitle, summary]) => [title, { pageTitle, summary }]));
+  const pages = new Map(sectionRows(readme, 'Titles on minuspod.app').map(([title, pageTitle, summary]) => [title, { pageTitle: linkText(pageTitle ?? ''), summary: linkText(summary ?? '') }]));
   return tableRows(readme.split('\n')).flatMap((row) => {
     const m = /\(minuspod-(.+)-landscape\.mp4\)/.exec(row[2] ?? '');
     if (!m) return [];

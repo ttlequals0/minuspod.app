@@ -42,8 +42,11 @@ test('the upstream video table is well formed', () => {
     expect(r.description.endsWith('/.')).toBe(false);
     // the title tag adds ' | MinusPod'; search engines cut titles past 70 and descriptions near 160
     expect(r.pageTitle.length).toBeLessThanOrEqual(59);
-    expect(r.summary.length).toBeLessThanOrEqual(160);
+    if (r.summary !== r.description) expect(r.summary.length).toBeLessThanOrEqual(160);
   }
+  // once the titles table exists, every video needs a row whose name matches
+  const untitled = rows.filter((r) => r.summary === r.description).map((r) => r.title);
+  if (untitled.length < rows.length) expect(untitled).toEqual([]);
 });
 
 test('extracts the pitch paragraph and strips markup', () => {
