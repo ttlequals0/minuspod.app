@@ -288,9 +288,9 @@ export function listMarkdown(docsDir, rel = '') {
   });
 }
 
-// a written page as the landing sitemap lists it: its route ('' is the docs index) and source date
-export const sitemapEntry = (out, { frontmatter }) =>
-  frontmatter.noindex ? [] : [{ name: out.replace(/(^|\/)index\.md$|\.md$/, ''), lastmod: frontmatter.lastUpdated }];
+// a written page as the landing sitemap and llms.txt list it: its route ('' is the docs index), source date and summary
+export const sitemapEntry = (out, { frontmatter: { noindex, lastUpdated, title, description } }) =>
+  noindex ? [] : [{ name: out.replace(/(^|\/)index\.md$|\.md$/, ''), lastmod: lastUpdated, title, description }];
 
 const outputPath = (rel) => (/readme\.md$/i.test(rel) ? posix.join(pageKey(rel), 'index.md') : `${pageKey(rel)}.md`);
 
@@ -364,7 +364,7 @@ if (isMain(import.meta.url)) {
   const api = apiPages(spec, version);
   for (const page of api) write(page.path, page);
 
-  // the landing sitemap lists the docs pages too
+  // the landing sitemap and llms.txt list the docs pages too
   mkdirSync(join(root, 'shared/generated'), { recursive: true });
   writeFileSync(join(root, 'shared/generated/docs-pages.json'), JSON.stringify(listed, null, 2) + '\n');
 

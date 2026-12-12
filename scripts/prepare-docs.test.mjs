@@ -286,9 +286,9 @@ test('a missing archive directory yields no dates', () => {
 
 test('sitemapEntry names a written page by its route and leaves noindex pages out', () => {
   const page = (frontmatter) => ({ frontmatter });
-  expect(sitemapEntry('index.md', page({ lastUpdated: '2026-12-01' }))).toEqual([{ name: '', lastmod: '2026-12-01' }]);
-  expect(sitemapEntry('api/index.md', page({}))).toEqual([{ name: 'api', lastmod: undefined }]);
-  expect(sitemapEntry('podcasting-2.0.md', page({}))).toEqual([{ name: 'podcasting-2.0', lastmod: undefined }]);
+  expect(sitemapEntry('index.md', page({ lastUpdated: '2026-12-01', title: 'Docs', description: 'd' }))).toEqual([{ name: '', lastmod: '2026-12-01', title: 'Docs', description: 'd' }]);
+  expect(sitemapEntry('api/index.md', page({}))[0].name).toBe('api');
+  expect(sitemapEntry('podcasting-2.0.md', page({}))[0].name).toBe('podcasting-2.0');
   expect(sitemapEntry('benchmarks/llm/archive/index.md', page({ noindex: true }))).toEqual([]);
 });
 

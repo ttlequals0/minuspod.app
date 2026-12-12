@@ -134,6 +134,7 @@ const site = (extra = {}) =>
           'dist/sitemap.xml': SITEMAP,
           'dist/.well-known/api-catalog': CATALOG,
           'dist/_headers': HEADERS,
+          'dist/llms.txt': '# Site\n\n- [Gallery](/gallery.md): g\n- [API](https://docs.example/api/)\n- [Repo](https://github.com/x/y)\n',
           'dist/_astro/a.css': '',
           'dist/videos/a.jpg': '',
           'wrangler.jsonc': WRANGLER,
@@ -206,6 +207,7 @@ test('agentProblems reports each missing piece', () => {
     'dist/sitemap-0.xml': SITEMAP,
     'dist/.well-known/api-catalog': JSON.stringify({ linkset: [{ anchor: 'https://docs.example/nope/', 'service-doc': [{ href: '/x' }] }] }),
     'dist/_headers': '/*\n  X: y\n',
+    'dist/llms.txt': '- [Gone](/gone.md)\n- [](https://docs.example/api/)\n- [undefined](https://docs.example/nope.md)\n',
     'dist/videos/a.jpg': null,
   });
   expect(agentProblems(dist, 'https://site.example', hosts).sort()).toEqual([
@@ -213,6 +215,10 @@ test('agentProblems reports each missing piece', () => {
     'agent: api-catalog entry lacks service-desc',
     'agent: api-catalog href /x',
     'agent: api-catalog href https://docs.example/nope/',
+    'agent: llms.txt href /gone.md',
+    'agent: llms.txt href https://docs.example/nope.md',
+    'agent: llms.txt link to https://docs.example/api/ has no title',
+    'agent: llms.txt link to https://docs.example/nope.md has no title',
     'agent: no markdown twin for /extra/',
     'agent: robots.txt lacks Content-Signal',
     'agent: robots.txt lacks the Sitemap line',
@@ -228,6 +234,7 @@ test('agentProblems reports each missing piece', () => {
 test('agentProblems reports a missing dist and an empty linkset', () => {
   expect(agentProblems('/nonexistent-dist-dir', 'https://site.example')).toEqual(['agent: /nonexistent-dist-dir missing']);
   expect(agentProblems(site({ 'dist/.well-known/api-catalog': '{"linkset":[]}' }), 'https://site.example', hosts)).toEqual(['agent: api-catalog linkset is empty']);
+  expect(agentProblems(site({ 'dist/llms.txt': null }), 'https://site.example', hosts)).toEqual(['agent: llms.txt missing']);
 });
 
 test('workerFirstProblems flags exclusions that match nothing in the dist', () => {

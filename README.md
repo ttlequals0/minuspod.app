@@ -12,7 +12,7 @@ The one exception is the home page FAQ in `landing/src/data/faq.ts`, which is up
 - `.main/`: clone of MinusPod main with its history and no old blobs; the video and page dates come from the history (gitignored)
 - `.jev/`: shallow clone of MinusPodJev main, the source of the Jev benchmark pages (gitignored)
 - `shared/theme/`: the theme picker both sites use (cookie store, inline bootstrap, picker wiring)
-- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts. `docs-pages.json` holds the docs pages the landing sitemap lists
+- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts. `docs-pages.json` holds the docs pages the landing sitemap and `llms.txt` list
 
 Both sites show the same theme list as the app. The choice is stored in a `minuspod-theme` cookie, so the landing page and the docs open in the same pair and mode.
 
@@ -20,7 +20,7 @@ Both sites show the same theme list as the app. The choice is stored in a `minus
 
 The sites publish a machine-readable surface, and `npm run check` fails when any of it is
 missing. The docs share the landing page's host, so `robots.txt`, the IndexNow key and the API
-catalog are served once, by the landing site:
+catalog are served once, by the landing site, as is `llms.txt`:
 
 - `robots.txt` carries a Content-Signal line and points at `/sitemap.xml` and
   `/docs/sitemap.xml`. The first lists the pages of both sites, the second the docs pages
@@ -33,6 +33,8 @@ catalog are served once, by the landing site:
   `/docs/installation/` with `/docs/installation.md`. Answers to requests that mention
   `text/markdown` carry `Vary: Accept`; browser responses do not, so prefetch caches can reuse them. A tab navigation
   (`Sec-Fetch-Dest: document`) always gets the HTML page, whatever its Accept header says.
+- `/llms.txt` lists the docs pages, the API reference and the videos with a one-line summary each.
+  A link to a page points at its Markdown twin. The file is built from `docs-pages.json` and `videos.json`.
 - `/.well-known/api-catalog` points at the MinusPod OpenAPI spec (copied from the main repo to
   `minuspod.app/docs/openapi.yaml` and `openapi.json` at build time) and the API docs page. Every
   page names these and its twin in a `Link` header.
