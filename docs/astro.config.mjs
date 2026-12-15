@@ -80,9 +80,17 @@ export const SIDEBAR = collapseGroups(presentPages([
       { slug: 'deployment', label: 'Deployment runbook' },
       { slug: 'security-and-storage', label: 'Security, storage and custom assets' },
       { slug: 'container-security', label: 'Container security updates' },
+      { slug: 'troubleshooting', label: 'Troubleshooting by symptom' },
     ],
   },
-  { label: 'Reference', items: [{ slug: 'glossary', label: 'Glossary' }] },
+  {
+    label: 'Reference',
+    items: [
+      { slug: 'feature-index', label: 'Feature index' },
+      { slug: 'limitations', label: 'Limitations' },
+      { slug: 'glossary', label: 'Glossary' },
+    ],
+  },
   benchmarkSidebar(),
 ], hasPage));
 
