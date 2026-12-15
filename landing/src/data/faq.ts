@@ -33,6 +33,16 @@ export const faq = [
     more: { label: 'YouTube feeds', href: `${DOCS_SITE}/youtube-feeds/` },
   },
   {
+    q: 'Does it catch every ad?',
+    a: 'No. A cut can miss part of an ad, or take a few seconds of the show beside one. A cut that trips a hold rule stays in the audio until you approve it.',
+    more: { label: 'Limitations', href: `${DOCS_SITE}/limitations/` },
+  },
+  {
+    q: 'What if it misses an ad or cuts part of the show?',
+    a: 'For a missed ad, use Add ad on the episode page. It creates a pattern that matches later episodes. For a wrong cut, press Not ad and then Recut now, which needs the retained original audio.',
+    more: { label: 'Troubleshooting', href: `${DOCS_SITE}/troubleshooting/` },
+  },
+  {
     q: 'What does it cost?',
     a: 'MinusPod is free and MIT licensed. You pay your LLM provider if you choose a paid one. Local transcription and a local Ollama model run on your own hardware.',
     more: { label: 'LLM pricing', href: `${DOCS_SITE}/llm-providers/#llm-pricing` },
