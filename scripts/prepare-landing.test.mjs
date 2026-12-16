@@ -125,12 +125,13 @@ test('a video without a commit is dated by its file', () => {
   expect(videoDate(main, 'demo', () => '\n')).toBe('2026-11-01T00:00:00.000Z');
 });
 
-const README = ['intro', '', 'https://github.com/user-attachments/assets/aaa', '', '## Features', '', '**Ad detection**', '- Cuts ads. [How it works](docs/how-it-works.md#detect), [patterns](patterns/README.md)', '', '## How it works', '', 'One episode:', '', 'https://github.com/user-attachments/assets/bbb', '', '## Requirements', '', '- Docker', '', '## Quick start', '', '```bash', '**not a heading**', '```', '', '## License', '', 'MIT'].join('\n');
+const README = ['intro', '', 'https://github.com/user-attachments/assets/aaa', '', '## Features', '', '**Ad detection**', '- Cuts ads. [How it works](docs/how-it-works.md#detect), [patterns](patterns/README.md), [Workflows](https://docs.minuspod.app/workflows/#modes)', '', '## How it works', '', 'One episode:', '', 'https://github.com/user-attachments/assets/bbb', '', '## Requirements', '', '- Docker', '', '## Quick start', '', '```bash', '**not a heading**', '```', '', '## License', '', 'MIT'].join('\n');
 
 test('homeMarkdown keeps the listed README sections with site links and poster links', () => {
   const md = homeMarkdown(README, [{ name: 'how-it-works', title: 'How it works' }]);
   expect(md.startsWith('## Features\n\n### Ad detection\n')).toBe(true);
   expect(md).toContain('[How it works](https://minuspod.app/docs/how-it-works/#detect), [patterns](https://github.com/ttlequals0/MinusPod/blob/main/patterns/README.md)');
+  expect(md).toContain('[Workflows](https://minuspod.app/docs/workflows/#modes)');
   expect(md).toContain('[![Play video: How it works](https://minuspod.app/videos/how-it-works-landscape.jpg)](https://minuspod.app/watch/how-it-works/)');
   expect(md).toContain('```bash\n**not a heading**\n```');
   expect(md).not.toMatch(/intro|License|MIT|user-attachments/);
