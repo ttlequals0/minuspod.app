@@ -4,6 +4,13 @@
 
 /docs/openapi.yaml
   Content-Type: application/yaml; charset=utf-8
+  X-Robots-Tag: noindex
+
+/docs/openapi.json
+  X-Robots-Tag: noindex
+
+/docs/schemas/*
+  X-Robots-Tag: noindex
 
 /docs/*
   X-Content-Type-Options: nosniff

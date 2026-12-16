@@ -1,3 +1,5 @@
+import { routePath } from './sitemap.mjs';
+
 // Benchmark pages published from outside docs/: repo path -> site slug, page title and sidebar
 // label. prepare-docs renders them in this order and the docs sidebar lists them in this order.
 export const BENCHMARK_PAGES = {
@@ -21,6 +23,7 @@ export const BENCHMARK_PAGES = {
       title: 'LLM benchmark corpus',
       label: 'Corpus',
       description: 'The verified episodes the LLM benchmark uses as input, and the files each episode carries.',
+      noindex: true,
     },
     'benchmarks/llm/CONTRIBUTING.md': {
       slug: 'benchmarks/llm/contributing',
@@ -50,6 +53,7 @@ export const BENCHMARK_PAGES = {
       label: 'Results, segment IDs mode',
       description: 'The Jev proxy run in segment IDs addressing mode: accuracy, cost, latency and JSON compliance per model.',
       long: true,
+      noindex: true,
     },
     'benchmark/results/parse-and-moderation.md': {
       slug: 'benchmarks/jev/parse-and-moderation',
@@ -62,6 +66,7 @@ export const BENCHMARK_PAGES = {
       title: 'Jev benchmark audit, 2026-09-19',
       label: 'Audit, 2026-09-19',
       description: 'An independent verification of the comparison between Jev and chat models, prompted by an external first-pass review.',
+      noindex: true,
     },
   },
 };
@@ -71,8 +76,14 @@ export const RESULTS_SLUG = BENCHMARK_PAGES.main['benchmarks/llm/results/report.
 // Dated LLM reports live under this directory and are published at /benchmarks/llm/archive/<date>/.
 export const ARCHIVE_DIR = 'benchmarks/llm/results/archive';
 export const ARCHIVE_SLUG = 'benchmarks/llm/archive';
-// the archive pages are noindex and stay out of both sitemaps
-export const isArchivePath = (pathname) => pathname.startsWith(`/${ARCHIVE_SLUG}/`);
+// noindex pages stay out of both sitemaps: the archive and the pages flagged above
+const NOINDEX_PATHS = new Set(
+  Object.values(BENCHMARK_PAGES)
+    .flatMap(Object.values)
+    .filter((p) => p.noindex)
+    .map((p) => routePath(p.slug)),
+);
+export const isNoindexPath = (pathname) => pathname.startsWith(`/${ARCHIVE_SLUG}/`) || NOINDEX_PATHS.has(pathname);
 
 // The Benchmarks sidebar group, one subgroup per benchmark in table order. The dated LLM runs
 // follow the current results.
