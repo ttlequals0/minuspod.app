@@ -167,7 +167,8 @@ describe.skipIf(!docsHtml)('docs built html (build docs first)', () => {
   });
 
   test('the raw API and schema files are served noindex', () => {
-    const headers = page('../docs/dist/_headers');
-    for (const path of ['/docs/openapi.yaml', '/docs/openapi.json', '/docs/schemas/*']) expect(headers).toMatch(new RegExp(`^${path.replace(/[.*]/g, '\\$&')}\\n(  .*\\n)*  X-Robots-Tag: noindex$`, 'm'));
+    const blocks = page('../docs/dist/_headers').split(/\n\n+/).map((b) => b.split('\n').filter((l) => !l.startsWith('#')));
+    const rules = Object.fromEntries(blocks.map(([path, ...lines]) => [path, lines.map((l) => l.trim())]));
+    for (const path of ['/docs/openapi.yaml', '/docs/openapi.json', '/docs/schemas/*']) expect(rules[path], path).toContain('X-Robots-Tag: noindex');
   });
 });
