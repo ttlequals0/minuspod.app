@@ -77,10 +77,13 @@ const README = { repo: 'main', base: '', pages: BENCHMARK_PAGES };
 // a poster that links to the watch page, not a player: the home page is not a watch page
 const posterLink = ({ name, title }) => `[![Play video: ${title}](${LANDING_SITE}/videos/${name}-landscape.jpg)](${LANDING_SITE}/watch/${name}/)`;
 
+// the docs' former host, which now answers every path with a redirect to DOCS_SITE
+const OLD_DOCS_HOST = /^https:\/\/docs\.minuspod\.app(?=\/|$)/;
+
 // repo links become docs or GitHub links; the docs rewriter answers with paths on the docs host
 const readmeLinks = (line) =>
   line.replace(LINK_RE, (m, bang, label, href, title = '') => {
-    const target = rewriteLink(href, 'README.md', README);
+    const target = rewriteLink(href.replace(OLD_DOCS_HOST, DOCS_SITE), 'README.md', README);
     return target === null ? label : `${bang}[${label}](${target.startsWith('/') ? DOCS_SITE + target : target}${title})`;
   });
 
