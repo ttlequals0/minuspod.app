@@ -5,7 +5,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { beaconToken } from '../shared/beacon.mjs';
 import { collapseGroups, presentPages } from '../shared/sidebar.mjs';
 import { REPO_URL } from '../shared/repo.mjs';
-import { benchmarkSidebar, isArchivePath } from '../shared/benchmark-pages.mjs';
+import { benchmarkSidebar, isNoindexPath } from '../shared/benchmark-pages.mjs';
 import { DOCS_BASE, LANDING_SITE, SITE_NAME, SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL, hasSocialImage } from '../shared/social.mjs';
 
 function beaconHead() {
@@ -112,8 +112,8 @@ export default defineConfig({
   // nested, so the Worker's asset paths match the URLs
   outDir: `./dist${DOCS_BASE}`,
   integrations: [
-    // replaces the sitemap Starlight would add; the archive pages are noindex (prepare-docs)
-    sitemap({ filter: (page) => !isArchivePath(new URL(page).pathname.slice(DOCS_BASE.length)) }),
+    // replaces the sitemap Starlight would add; leaves out the noindex pages (prepare-docs)
+    sitemap({ filter: (page) => !isNoindexPath(new URL(page).pathname.slice(DOCS_BASE.length)) }),
     starlight({
       routeMiddleware: './src/routeData.mjs',
       components: {

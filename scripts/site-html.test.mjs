@@ -165,4 +165,10 @@ describe.skipIf(!docsHtml)('docs built html (build docs first)', () => {
     expect(docsHtml).toContain('name="twitter:card" content="summary_large_image"');
     expect(docsHtml).toContain('property="og:image" content="https://minuspod.app/videos/demo-landscape.jpg"');
   });
+
+  test('the raw API and schema files are served noindex', () => {
+    const blocks = page('../docs/dist/_headers').split(/\n\n+/).map((b) => b.split('\n').filter((l) => !l.startsWith('#')));
+    const rules = Object.fromEntries(blocks.map(([path, ...lines]) => [path, lines.map((l) => l.trim())]));
+    for (const path of ['/docs/openapi.yaml', '/docs/openapi.json', '/docs/schemas/*']) expect(rules[path], path).toContain('X-Robots-Tag: noindex');
+  });
 });
