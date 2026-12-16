@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { DEFAULT_PAIR } from './config.mjs';
 import { parseThemeCookie, resolveMode, serializeThemeCookie } from './store.js';
 
 describe('parseThemeCookie', () => {
@@ -8,17 +9,17 @@ describe('parseThemeCookie', () => {
     ).toEqual({ pair: 'catppuccin-mocha', mode: 'dark' });
   });
   it('falls back for an unknown pair and a bad mode', () => {
-    expect(parseThemeCookie('minuspod-theme=gone.purple', ['nord'])).toEqual({ pair: 'nord', mode: 'system' });
+    expect(parseThemeCookie('minuspod-theme=gone.purple', [DEFAULT_PAIR])).toEqual({ pair: DEFAULT_PAIR, mode: 'system' });
   });
   it('treats a doubled equals as an unknown pair', () => {
-    expect(parseThemeCookie('minuspod-theme==dracula', ['nord', 'dracula'])).toEqual({ pair: 'nord', mode: 'system' });
+    expect(parseThemeCookie('minuspod-theme==dracula', [DEFAULT_PAIR, 'dracula'])).toEqual({ pair: DEFAULT_PAIR, mode: 'system' });
   });
   it('accepts a pair with no mode', () => {
     expect(parseThemeCookie('minuspod-theme=dracula', ['nord', 'dracula'])).toEqual({ pair: 'dracula', mode: 'system' });
   });
   it('falls back for garbage and for no cookie', () => {
     for (const c of ['minuspod-theme=.', '', 'minuspod-theme=']) {
-      expect(parseThemeCookie(c, ['nord'])).toEqual({ pair: 'nord', mode: 'system' });
+      expect(parseThemeCookie(c, [DEFAULT_PAIR])).toEqual({ pair: DEFAULT_PAIR, mode: 'system' });
     }
   });
 });

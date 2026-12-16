@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { DEFAULT_PAIR } from './config.mjs';
 import { initThemePicker } from './picker.js';
 
 function fakeMenu() {
@@ -35,7 +36,7 @@ describe('initThemePicker with two instances', () => {
   beforeEach(() => {
     menus = [fakeMenu(), fakeMenu()];
     pairs = menus.flatMap((m) => [
-      fakeButton(m, { themePair: 'nord', accent: '#88c0d0' }, 'Nord'),
+      fakeButton(m, { themePair: DEFAULT_PAIR, accent: '#abcdef' }, 'Default'),
       fakeButton(m, { themePair: 'dracula', accent: '#ff79c6' }, 'Dracula'),
     ]);
     modes = menus.map((m) => fakeButton(m, { themeMode: '' }, ''));
@@ -64,10 +65,10 @@ describe('initThemePicker with two instances', () => {
   });
   it('a pick in either instance updates both, stores it and closes the menu', () => {
     pairs[2].click();
-    expect(doc.documentElement.dataset.pair).toBe('nord');
-    expect(doc.cookie).toContain('minuspod-theme=nord.dark');
+    expect(doc.documentElement.dataset.pair).toBe(DEFAULT_PAIR);
+    expect(doc.cookie).toContain(`minuspod-theme=${DEFAULT_PAIR}.dark`);
     expect(pairs.map((b) => b.attrs['aria-pressed'])).toEqual(['true', 'false', 'true', 'false']);
-    expect(menus.map((m) => m.name.textContent)).toEqual(['Nord', 'Nord']);
+    expect(menus.map((m) => m.name.textContent)).toEqual(['Default', 'Default']);
     expect(menus.map((m) => m.open)).toEqual([false, false]);
     expect(menus[1].summary.focused).toBe(true);
   });
@@ -81,12 +82,12 @@ describe('initThemePicker with two instances', () => {
   it('the first toggle from system mode uses the resolved theme', () => {
     doc.cookie = '';
     winListeners.pageshow.forEach((fn) => fn({ persisted: true }));
-    expect(doc.documentElement.dataset).toEqual({ pair: 'nord', themeMode: 'system', theme: 'light' });
+    expect(doc.documentElement.dataset).toEqual({ pair: DEFAULT_PAIR, themeMode: 'system', theme: 'light' });
     modes[0].click();
-    expect(doc.cookie).toContain('minuspod-theme=nord.dark');
+    expect(doc.cookie).toContain(`minuspod-theme=${DEFAULT_PAIR}.dark`);
   });
   it('ignores a non-persisted pageshow', () => {
-    doc.cookie = 'minuspod-theme=nord.light';
+    doc.cookie = `minuspod-theme=${DEFAULT_PAIR}.light`;
     winListeners.pageshow.forEach((fn) => fn({ persisted: false }));
     expect(doc.documentElement.dataset.pair).toBe('dracula');
   });
