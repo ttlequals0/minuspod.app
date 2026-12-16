@@ -25,3 +25,13 @@ it('wires negotiation and page headers around the asset binding', async () => {
   expect(missing.status).toBe(404);
   expect(missing.headers.has('Link')).toBe(false);
 });
+
+it('redirects the repo-only pages that old links still ask for', async () => {
+  for (const path of ['/videos/', '/videos']) {
+    const res = await get(path, 'text/html');
+    expect([res.status, res.headers.get('Location')]).toEqual([301, 'https://minuspod.app/gallery/']);
+  }
+  const res = await get('/contributing/', 'text/markdown');
+  expect([res.status, res.headers.get('Location')]).toEqual([301, 'https://github.com/ttlequals0/MinusPod/blob/main/docs/CONTRIBUTING.md']);
+  expect((await get('/videos/extra/', 'text/html')).status).toBe(404);
+});
