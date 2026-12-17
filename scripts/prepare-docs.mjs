@@ -10,13 +10,12 @@ import { TITLE_MAX, loadSiteTitles } from './lib/site-titles.mjs';
 import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
 import { parse as parseYaml } from 'yaml';
-import { REPO_URL } from '../shared/repo.mjs';
+import { REPO_ONLY, REPO_URL } from '../shared/repo.mjs';
 import { DOCS_BASE, LANDING_SITE, titleTag } from '../shared/social.mjs';
 
 const GH_JEV = 'https://github.com/ttlequals0/MinusPodJev';
 const STATIC_DIRS = ['images', 'screenshots', 'schemas', 'examples'];
-// maintainer material the docs site leaves out; links to it go to GitHub, or to the gallery for the videos
-const REPO_ONLY = ['specs', 'videos', 'CONTRIBUTING.md', 'releasing.md', 'demo-changelog.md'];
+// links to repo-only material go to GitHub, or to the gallery for the videos
 const repoOnly = (rel) => REPO_ONLY.some((p) => rel === p || rel.startsWith(`${p}/`));
 const VIDEOS_README = 'videos/README.md';
 export const VIDEO_LINE = /^https:\/\/github\.com\/user-attachments\/assets\/([\w-]+)$/;

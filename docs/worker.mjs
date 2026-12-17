@@ -1,18 +1,26 @@
-import { REPO_URL } from '../shared/repo.mjs';
+import { REPO_ONLY, REPO_URL } from '../shared/repo.mjs';
 import { DOCS_BASE, LANDING_SITE } from '../shared/social.mjs';
 import { negotiate, pageHeaders } from '../shared/worker/agent.mjs';
 
-// pages kept only in the repo (REPO_ONLY in prepare-docs) that old links still request
-const MOVED = {
-  '/videos': `${LANDING_SITE}/gallery/`,
-  '/contributing': `${REPO_URL}/blob/main/docs/CONTRIBUTING.md`,
-};
+const REPO_DOCS = `${REPO_URL}/blob/main/docs`;
+
+// old links to repo-only pages: the videos go to the gallery, the rest to GitHub
+function moved(rel) {
+  const [top, ...rest] = rel.split('/');
+  const entry = REPO_ONLY.find((e) => e.replace(/\.md$/, '').toLowerCase() === top.toLowerCase());
+  if (!entry) return;
+  if (entry === 'videos' || entry.endsWith('.md')) {
+    if (rest.length) return;
+    return entry === 'videos' ? `${LANDING_SITE}/gallery/` : `${REPO_DOCS}/${entry}`;
+  }
+  return rest.length ? `${REPO_DOCS}/${entry}/${rest.join('/')}.md` : `${REPO_URL}/tree/main/docs/${entry}`;
+}
 
 export default {
   async fetch(request, env) {
     const { pathname } = new URL(request.url);
-    const moved = MOVED[pathname.slice(DOCS_BASE.length).replace(/\/$/, '')];
-    if (moved) return Response.redirect(moved, 301);
+    const to = moved(pathname.slice(DOCS_BASE.length + 1).replace(/\/$/, ''));
+    if (to) return Response.redirect(to, 301);
     return (await negotiate(request, env, DOCS_BASE)) ?? pageHeaders(await env.ASSETS.fetch(request), pathname, request.headers.get('Accept'), DOCS_BASE);
   },
 };
