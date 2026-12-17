@@ -71,6 +71,7 @@ export const SIDEBAR = collapseGroups(presentPages([
       { slug: 'api-and-webhooks', label: 'API and webhooks' },
       { slug: 'podcasting-2.0', label: 'Podcasting 2.0' },
       { slug: 'gpodder-sync', label: 'gPodder sync' },
+      { slug: 'audiobookshelf-sync', label: 'Audiobookshelf sync' },
       { slug: 'configuration-import-export', label: 'Configuration import and export' },
       { label: 'API reference', items: [{ autogenerate: { directory: 'api' } }] },
     ],
