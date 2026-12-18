@@ -46,3 +46,10 @@ it('redirects the repo-only pages that old links still ask for', async () => {
   }
   expect((await get('/releasing/x/', 'text/html')).status).toBe(404);
 });
+
+it('sends the root-only files to the landing site', async () => {
+  for (const [path, file] of [['/robots.txt', 'robots.txt'], ['/llms.txt', 'llms.txt'], ['/Robots.txt', 'robots.txt']]) {
+    const res = await get(path, 'text/plain');
+    expect([res.status, res.headers.get('Location')]).toEqual([301, `https://minuspod.app/${file}`]);
+  }
+});
