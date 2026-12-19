@@ -73,72 +73,17 @@ a {
 }
 
 .site-header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
   background: hsl(var(--card));
   border-bottom: 1px solid hsl(var(--border));
   padding-block: 0.5rem;
 }
 
-.to-top {
-  display: none;
-}
-
-/* from here the header fits one row: it follows the scroll and in-page links stop below it */
-@media (min-width: 48rem) {
-  html {
-    scroll-padding-top: 4.5rem;
-  }
-
-  .site-header {
-    position: sticky;
-    top: 0;
-    z-index: 10;
-  }
-}
-
-/* below that it can take two rows, too tall to pin; a button goes back to the top */
-@media (max-width: 47.99rem) {
-  .to-top {
-    position: fixed;
-    right: max(1rem, env(safe-area-inset-right));
-    bottom: max(1rem, env(safe-area-inset-bottom));
-    z-index: 10;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 44px;
-    height: 44px;
-    background: hsl(var(--card));
-    color: hsl(var(--card-foreground));
-    border: 1px solid hsl(var(--border));
-    border-radius: 50%;
-    box-shadow: 0 4px 6px -1px hsl(0 0% 0% / 0.15);
-  }
-
-  .to-top svg {
-    fill: currentColor;
-  }
-
-  /* the layout script sets this where the scroll timeline below is not supported */
-  .to-top.is-hidden {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  /* room to scroll the last footer links clear of the button */
-  .site-footer {
-    padding-bottom: 4.5rem;
-  }
-
-  /* hidden until the page has scrolled, where the browser can tie that to the scroll */
-  @supports (animation-timeline: scroll()) {
-    .to-top {
-      animation-name: to-top-in;
-      animation-timing-function: linear;
-      animation-fill-mode: both;
-      animation-timeline: scroll();
-      animation-range: 0 30rem;
-    }
-  }
+/* the header follows the scroll; in-page links stop below it */
+html {
+  scroll-padding-top: 4.5rem;
 }
 
 .brand {
@@ -683,8 +628,17 @@ figcaption h3 a {
   --tc-z: 20;
 }
 
-/* phones: logo and theme controls share the first row, nav links drop below */
-@media (max-width: 44rem) {
+/* narrow screens: logo and theme controls share the first row, nav links drop below */
+@media (max-width: 47.99rem) {
+  /* only the row of links stays pinned: the first row (logo 44px, theme control 2.75rem) and the top padding scroll away */
+  .site-header {
+    top: calc(-1 * max(44px, 2.75rem) - 0.5rem);
+  }
+
+  html {
+    scroll-padding-top: 4rem;
+  }
+
   .bar {
     gap: 0 0.5rem;
   }
@@ -696,9 +650,15 @@ figcaption h3 a {
 
   .bar > nav ul {
     flex-wrap: wrap;
-    margin-inline: -0.75rem;
+    margin-inline: -0.5rem;
   }
 
+  nav a {
+    padding-inline: 0.5rem;
+  }
+}
+
+@media (max-width: 44rem) {
   .readme pre {
     padding: 0.75rem;
     font-size: 0.875rem;
@@ -706,6 +666,11 @@ figcaption h3 a {
 }
 
 @media (max-width: 22rem) {
+  /* the five links take two rows here */
+  html {
+    scroll-padding-top: 7rem;
+  }
+
   .brand img {
     width: 100px;
     height: auto;
@@ -713,18 +678,5 @@ figcaption h3 a {
 
   .theme-picker {
     --tc-summary-pad: 0.5rem;
-  }
-}
-
-@keyframes to-top-in {
-  0%,
-  60% {
-    opacity: 0;
-    visibility: hidden;
-  }
-
-  100% {
-    opacity: 1;
-    visibility: visible;
   }
 }
