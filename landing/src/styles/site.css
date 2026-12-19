@@ -105,6 +105,7 @@ nav a,
 
 nav a {
   color: hsl(var(--muted-foreground));
+  white-space: nowrap;
 }
 
 nav a:hover,
@@ -631,6 +632,7 @@ figcaption h3 a {
   }
 
   .bar > nav ul {
+    flex-wrap: wrap;
     margin-inline: -0.75rem;
   }
 
