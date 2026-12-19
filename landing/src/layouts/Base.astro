@@ -72,7 +72,7 @@ const nav = [
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <header class="site-header">
+    <header id="top" class="site-header">
       <div class="shell bar">
         <a class="brand" href="/" aria-label="MinusPod home">
           <img class="logo-light" src="/brand/logo.svg" alt="MinusPod" width="130" height="40" />
@@ -93,6 +93,18 @@ const nav = [
     <main id="main" class="shell">
       <slot />
     </main>
+    <a class="to-top" href="#top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l-7 7 1.4 1.4 4.6-4.6V19h2V8.8l4.6 4.6L19 12z" /></svg>
+    </a>
+    <script is:inline>
+      // browsers without scroll timelines: hide the back-to-top button near the top
+      if (!CSS.supports('animation-timeline: scroll()')) {
+        const toTop = document.querySelector('.to-top');
+        const sync = () => toTop.classList.toggle('is-hidden', scrollY < 300);
+        addEventListener('scroll', sync, { passive: true });
+        sync();
+      }
+    </script>
     <footer class="site-footer">
       <div class="shell bar">
         <RepoStats />
