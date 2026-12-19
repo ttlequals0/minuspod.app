@@ -25,6 +25,9 @@ export const srcsetUrls = (value) => splitSrcset(value).map((c) => c.split(/\s+/
 export const mapSrcset = (value, fn) =>
   splitSrcset(value).map((c) => c.replace(/^\S+/, (url) => fn(url))).join(', ');
 
+// an ATX heading line; group 1 is its text
+export const HEADING = /^#{1,6}\s+(.*)$/;
+
 export const headingSlug = (text) =>
   stripMarkdown(text).toLowerCase().replace(/ /g, '-').replace(/[^a-z0-9_-]/g, '');
 
