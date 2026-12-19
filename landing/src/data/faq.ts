@@ -19,7 +19,7 @@ export const faq = [
   },
   {
     q: 'Do I need an LLM or an API key?',
-    a: 'MinusPod is built to find ads with an LLM, so plan on a provider: a hosted API or a local Ollama model. Running without one is possible with limits.',
+    a: 'MinusPod is built to find ads with an LLM, so plan on a provider: a hosted API or a local Ollama model. Without one, it cuts only ads it already knows.',
     more: { label: 'Running without an LLM', href: `${DOCS_SITE}/llm-providers/#running-without-an-llm` },
   },
   {
