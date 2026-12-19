@@ -3,7 +3,7 @@ import { dirname, join, posix } from 'node:path';
 import { isMain, resetDir } from './lib/cli.mjs';
 import { jevDir, mainDir, repoRoot } from './lib/main-dir.mjs';
 import { lastCommitDates } from './lib/git.mjs';
-import { ATTR_RE, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
+import { ATTR_RE, HEADING, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
 import { videoIndex } from './lib/videos.mjs';
 import { writeIco } from './lib/ico.mjs';
 import { TITLE_MAX, loadSiteTitles } from './lib/site-titles.mjs';
@@ -214,7 +214,7 @@ export function transformMarkdown(src, fromRel, videos = [], source = DOCS) {
   const slugs = new Set();
   const out = body.map(({ text: line, fenced: isFenced }) => {
     if (isFenced) return line;
-    const h = /^#{1,6}\s+(.*)$/.exec(line);
+    const h = HEADING.exec(line);
     if (h) {
       heading = headingSlug(h[1]);
       slugs.add(heading);

@@ -7,9 +7,10 @@ import { git, lastCommitDates } from './lib/git.mjs';
 import { parseVideoTable } from './lib/videos.mjs';
 import { loadSiteTitles } from './lib/site-titles.mjs';
 import { writeIco } from './lib/ico.mjs';
-import { LINK_RE, fenceMask, sectionOf, stripMarkdown } from './lib/md.mjs';
+import { HEADING, LINK_RE, fenceMask, headingSlug, sectionOf, stripMarkdown } from './lib/md.mjs';
 import { VIDEO_LINE, rewriteLink } from './prepare-docs.mjs';
 import { BENCHMARK_PAGES } from '../shared/benchmark-pages.mjs';
+import { REPO_URL } from '../shared/repo.mjs';
 import { DOCS_SITE, LANDING_SITE } from '../shared/social.mjs';
 
 const cap = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -80,9 +81,11 @@ const posterLink = ({ name, title }) => `[![Play video: ${title}](${LANDING_SITE
 // the docs' former host, which now answers every path with a redirect to DOCS_SITE
 const OLD_DOCS_HOST = /^https:\/\/docs\.minuspod\.app(?=\/|$)/;
 
-// repo links become docs or GitHub links; the docs rewriter answers with paths on the docs host
-const readmeLinks = (line) =>
+// repo links become docs or GitHub links; the docs rewriter answers with paths on the docs host.
+// An anchor to a README section the home page leaves out goes to the README on GitHub.
+const readmeLinks = (line, anchors) =>
   line.replace(LINK_RE, (m, bang, label, href, title = '') => {
+    if (href.startsWith('#') && !anchors.has(href.slice(1))) return `${bang}[${label}](${REPO_URL}${href}${title})`;
     const target = rewriteLink(href.replace(OLD_DOCS_HOST, DOCS_SITE), 'README.md', README);
     return target === null ? label : `${bang}[${label}](${target.startsWith('/') ? DOCS_SITE + target : target}${title})`;
   });
@@ -91,18 +94,27 @@ export function homeMarkdown(readme, rows) {
   const lines = readme.split('\n');
   const fenced = fenceMask(lines);
   const sections = sectionOf(lines, fenced);
+  const anchors = new Set();
+  const shown = lines.map((line, i) => {
+    if (!Object.hasOwn(HOME_SECTIONS, sections[i])) return null;
+    if (fenced[i]) return line;
+    // a bold line of its own names a feature group
+    const text = line.replace(/^\*\*(.+)\*\*$/, '### $1');
+    const h = HEADING.exec(text);
+    if (h) anchors.add(headingSlug(h[1]));
+    return text;
+  });
   const out = [];
-  lines.forEach((line, i) => {
+  shown.forEach((line, i) => {
     const section = sections[i];
-    if (!(section in HOME_SECTIONS)) return;
+    if (line === null) return;
     if (fenced[i]) return out.push(line);
     if (VIDEO_LINE.test(line.trim())) {
       const row = rows.find((r) => r.name === HOME_SECTIONS[section]);
       if (!row) throw new Error(`prepare-landing: no video for the README section "${section}"`);
       return out.push(posterLink(row));
     }
-    // a bold line of its own names a feature group
-    out.push(readmeLinks(line.replace(/^\*\*(.+)\*\*$/, '### $1')));
+    out.push(readmeLinks(line, anchors));
   });
   const missing = Object.keys(HOME_SECTIONS).filter((s) => !sections.includes(s));
   if (missing.length) throw new Error(`prepare-landing: README sections not found: ${missing.join(', ')}`);
