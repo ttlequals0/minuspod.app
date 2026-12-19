@@ -70,7 +70,7 @@ const nav = [
     <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png" />
     {token && <script is:inline defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token })}></script>}
   </head>
-  <body>
+  <body id="top">
     <a class="skip" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="shell bar">
@@ -93,6 +93,23 @@ const nav = [
     <main id="main" class="shell">
       <slot />
     </main>
+    <a class="to-top" href="#top" aria-label="Back to top">
+      <svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5l-7 7 1.4 1.4 4.6-4.6V19h2V8.8l4.6 4.6L19 12z" /></svg>
+    </a>
+    <script is:inline>
+      const toTop = document.querySelector('.to-top');
+      // scroll without leaving #top in the address bar and the history
+      toTop.addEventListener('click', (event) => {
+        event.preventDefault();
+        scrollTo(0, 0);
+      });
+      // browsers without scroll timelines: hide the button near the top
+      if (!window.CSS || !CSS.supports('animation-timeline: scroll()')) {
+        const sync = () => toTop.classList.toggle('is-hidden', scrollY < 300);
+        addEventListener('scroll', sync, { passive: true });
+        sync();
+      }
+    </script>
     <footer class="site-footer">
       <div class="shell bar">
         <RepoStats />
