@@ -9,8 +9,8 @@ export const faq = [
   },
   {
     q: 'Which podcast apps does it work with?',
-    a: 'Any podcast app that can subscribe to a feed by URL. MinusPod serves a standard RSS feed for each show, and you add that URL to your app.',
-    more: { label: 'Feeds and usage', href: `${DOCS_SITE}/feeds-and-usage/` },
+    a: 'Any podcast app that can subscribe to a feed by URL. Apps that fetch feeds on your device, such as AntennaPod, work with a home network or VPN address. Apps that fetch from their own servers, such as Pocket Casts, Overcast and Castro, need a feed address reachable from the internet. Spotify and Amazon Music cannot follow a feed by URL.',
+    more: { label: 'Local access', href: `${DOCS_SITE}/security-and-storage/#local-access` },
   },
   {
     q: 'Do I need a GPU?',
@@ -19,7 +19,7 @@ export const faq = [
   },
   {
     q: 'Do I need an LLM or an API key?',
-    a: 'No. With the provider set to None, MinusPod finds ads with audio cues, fingerprints, text patterns, the cross-fetch differential and SponsorBlock. A fresh install without an LLM finds little on a regular podcast feed until you mark ads.',
+    a: 'MinusPod is built to find ads with an LLM, so plan on a provider: a hosted API or a local Ollama model. Running without one is possible with limits.',
     more: { label: 'Running without an LLM', href: `${DOCS_SITE}/llm-providers/#running-without-an-llm` },
   },
   {
