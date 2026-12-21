@@ -125,7 +125,7 @@ test('a video without a commit is dated by its file', () => {
   expect(videoDate(main, 'demo', () => '\n')).toBe('2026-11-01T00:00:00.000Z');
 });
 
-const README = ['intro', '', 'https://github.com/user-attachments/assets/aaa', '', '## Features', '', '**Ad detection**', '- Cuts ads. [How it works](docs/how-it-works.md#detect), [patterns](patterns/README.md), [Workflows](https://docs.minuspod.app/workflows/#modes)', '', '## How it works', '', 'One episode:', '', 'https://github.com/user-attachments/assets/bbb', '', '## Ways to run it', '', '| You have | Start here |', '|---|---|', '| A Mac | [Run it on a Mac](#run-it-on-a-mac-on-demand) |', '', '## Run it on a Mac, on demand', '', 'Open the app.', '', '## Requirements', '', '- Docker, or the [Mac app](#run-it-on-a-mac). See [Quick start](#quick-start) and [detection](#ad-detection).', '', '## Quick start', '', '```bash', '**not a heading**', '```', '', '## License', '', 'MIT'].join('\n');
+const README = ['intro', '', 'https://github.com/user-attachments/assets/aaa', '', '## Features', '', '**Ad detection**', '- Cuts ads. [How it works](docs/how-it-works.md#detect), [patterns](patterns/README.md), [Workflows](https://docs.minuspod.app/workflows/#modes)', '', '## How it works', '', 'One episode:', '', 'https://github.com/user-attachments/assets/bbb', '', '## Quick start', '', '| You have | Start here |', '|---|---|', '| A Mac | [Mac app](#mac-app) |', '', '- Docker, or the [old Mac link](#run-it-on-a-mac). See [Quick start](#quick-start) and [detection](#ad-detection).', '', '### Docker', '', '```bash', '**not a heading**', '```', '', '### Mac app', '', 'Open the app.', '', '## License', '', 'MIT'].join('\n');
 
 test('homeMarkdown keeps the listed README sections with site links and poster links', () => {
   const md = homeMarkdown(README, [{ name: 'how-it-works', title: 'How it works' }]);
@@ -134,12 +134,13 @@ test('homeMarkdown keeps the listed README sections with site links and poster l
   expect(md).toContain('[Workflows](https://minuspod.app/docs/workflows/#modes)');
   expect(md).toContain('[![Play video: How it works](https://minuspod.app/videos/how-it-works-landscape.jpg)](https://minuspod.app/watch/how-it-works/)');
   expect(md).toContain('```bash\n**not a heading**\n```');
-  expect(md).toContain('[Mac app](https://github.com/ttlequals0/MinusPod#run-it-on-a-mac). See [Quick start](#quick-start) and [detection](#ad-detection).');
-  expect(md).toContain('| A Mac | [Run it on a Mac](#run-it-on-a-mac-on-demand) |\n\n## Run it on a Mac, on demand');
+  expect(md).toContain('[old Mac link](https://github.com/ttlequals0/MinusPod#run-it-on-a-mac). See [Quick start](#quick-start) and [detection](#ad-detection).');
+  expect(md).toContain('| A Mac | [Mac app](#mac-app) |');
+  expect(md).toContain('### Mac app\n\nOpen the app.');
   expect(md).not.toMatch(/intro|License|MIT|user-attachments/);
 });
 
 test('homeMarkdown fails on a missing section or an unmapped video', () => {
-  expect(() => homeMarkdown(README.replace('## Requirements', '## Needs'), [{ name: 'how-it-works', title: 't' }])).toThrow(/sections not found: Requirements/);
+  expect(() => homeMarkdown(README.replace('## Quick start', '## Start'), [{ name: 'how-it-works', title: 't' }])).toThrow(/sections not found: Quick start/);
   expect(() => homeMarkdown(README, [])).toThrow(/no video for the README section "How it works"/);
 });

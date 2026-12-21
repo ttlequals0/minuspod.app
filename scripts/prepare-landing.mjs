@@ -72,7 +72,7 @@ export function extractPitch(readme) {
 }
 
 // README sections the home page shows, and the video each one embeds
-export const HOME_SECTIONS = { Features: null, 'How it works': 'how-it-works', 'Ways to run it': null, 'Run it on a Mac, on demand': null, Requirements: null, 'Quick start': 'getting-started' };
+export const HOME_SECTIONS = { Features: null, 'How it works': 'how-it-works', 'Quick start': 'getting-started' };
 const README = { repo: 'main', base: '', pages: BENCHMARK_PAGES };
 
 // a poster that links to the watch page, not a player: the home page is not a watch page
