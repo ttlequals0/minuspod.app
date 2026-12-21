@@ -81,6 +81,7 @@ export const SIDEBAR = collapseGroups(presentPages([
     items: [
       { slug: 'deployment', label: 'Deployment runbook' },
       { slug: 'security-and-storage', label: 'Security, storage and custom assets' },
+      { slug: 'culvert', label: 'Culvert feed relay (Beta)' },
       { slug: 'container-security', label: 'Container security updates' },
       { slug: 'troubleshooting', label: 'Troubleshooting by symptom' },
     ],
