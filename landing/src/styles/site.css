@@ -237,7 +237,8 @@ h2 {
   font-weight: 600;
 }
 
-.readme ul {
+.readme ul,
+.readme ol {
   margin: 0 0 1rem;
   padding-left: 1.25rem;
 }
@@ -261,6 +262,29 @@ h2 {
 
 .readme pre code {
   overflow-wrap: normal;
+}
+
+.readme table {
+  width: 100%;
+  margin: 0 0 1rem;
+  border-collapse: collapse;
+}
+
+.readme th,
+.readme td {
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid hsl(var(--border));
+}
+
+.readme th:first-child,
+.readme td:first-child {
+  padding-left: 0;
+}
+
+.readme td:first-child {
+  font-weight: 600;
 }
 
 .faq {
@@ -710,6 +734,44 @@ figcaption h3 a {
   .readme pre {
     padding: 0.75rem;
     font-size: 0.875rem;
+  }
+
+  /* one row per block: three prose columns do not fit a phone */
+  /* hidden from sight only: screen readers still get the column names */
+  .readme thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .readme table,
+  .readme tbody,
+  .readme tr,
+  .readme td {
+    display: block;
+  }
+
+  .readme tr {
+    padding: 0.75rem 0 0.25rem;
+    border-bottom: 1px solid hsl(var(--border));
+  }
+
+  .readme td {
+    padding: 0 0 0.25rem;
+    border: 0;
+  }
+
+  .readme td:last-child {
+    padding-bottom: 0;
+  }
+
+  .readme td:last-child a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
   }
 }
 

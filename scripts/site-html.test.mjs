@@ -2,6 +2,7 @@ import { describe, test, expect } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { DEFAULT_PAIR } from '../shared/theme/config.mjs';
 import { INDEXNOW_KEY } from './indexnow.mjs';
+import { HOME_SECTIONS } from './prepare-landing.mjs';
 
 function page(path) {
   const file = new URL(path, import.meta.url);
@@ -69,7 +70,7 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
   });
 
   test('the home page carries the README sections with poster links and no player', () => {
-    for (const h of ['Features', 'How it works', 'Requirements', 'Quick start']) expect(html).toMatch(new RegExp(`<h2 id="[^"]+">${h}</h2>`));
+    for (const h of Object.keys(HOME_SECTIONS)) expect(html).toContain(`">${h}</h2>`);
     expect(html).toMatch(/<a href="https:\/\/minuspod\.app\/watch\/how-it-works\/"><img src="https:\/\/minuspod\.app\/videos\/how-it-works-landscape\.jpg" alt="Play video: How it works"/);
     expect(html).toContain('href="https://minuspod.app/docs/how-it-works/"');
     expect(html).not.toMatch(/<video\b/);
