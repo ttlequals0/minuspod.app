@@ -16,6 +16,7 @@ export const GET: APIRoute = ({ site }) => {
     pitch,
     '',
     `- Documentation: ${DOCS_SITE}/`,
+    `- Model Benchmark: ${DOCS_SITE}/benchmarks/llm/`,
     `- Source and releases: ${REPO_URL}`,
     '- Demo: https://demo.minuspod.app/',
     `- Gallery: ${abs('/gallery/')}`,

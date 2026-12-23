@@ -656,8 +656,8 @@ figcaption h3 a {
   --tc-z: 20;
 }
 
-/* narrow screens: logo and theme controls share the first row, nav links drop below */
-@media (max-width: 47.99rem) {
+/* below 60rem the six links do not fit beside the logo and theme controls: they drop to their own row */
+@media (max-width: 59.99rem) {
   /* only the row of links stays pinned: the first row (logo 44px, theme control 2.75rem) and the top padding scroll away */
   .site-header {
     top: calc(-1 * max(44px, 2.75rem) - 0.5rem);
@@ -775,12 +775,14 @@ figcaption h3 a {
   }
 }
 
-@media (max-width: 22rem) {
-  /* the five links take two rows here */
+@media (max-width: 33rem) {
+  /* the six links take two rows here */
   html {
     scroll-padding-top: 7rem;
   }
+}
 
+@media (max-width: 22rem) {
   .brand img {
     width: 100px;
     height: auto;
