@@ -6,6 +6,7 @@ import videos from '../generated/videos.json';
 import { pitch } from '../generated/pitch.json';
 import { Content as Readme } from '../generated/home.md';
 import { faq } from '../data/faq';
+import { news } from '../data/news';
 import { DOCS_SITE, SITE_NAME, SOCIAL_IMAGE_PATH, hasSocialImage } from '../../../shared/social.mjs';
 import { REPO_URL } from '../../../shared/repo.mjs';
 
@@ -42,6 +43,14 @@ const jsonLd = {
 ---
 
 <Base title={title} description={description} jsonLd={jsonLd}>
+  <details class="news">
+    <summary><span class="news-tag">New</span> What's new in MinusPod</summary>
+    <ul>
+      {news.map(({ title, text, href }) => (
+        <li><a href={href}>{title}</a> {text}</li>
+      ))}
+    </ul>
+  </details>
   <section class="hero">
     <p class="logo">
       <img class="logo-light" src="/brand/logo.svg" alt="MinusPod" width="520" height="160" />

@@ -300,7 +300,8 @@ h2 {
   border-bottom: 1px solid hsl(var(--border));
 }
 
-.faq summary {
+.faq summary,
+.news summary {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -312,11 +313,13 @@ h2 {
   list-style: none;
 }
 
-.faq summary::-webkit-details-marker {
+.faq summary::-webkit-details-marker,
+.news summary::-webkit-details-marker {
   display: none;
 }
 
-.faq summary::after {
+.faq summary::after,
+.news summary::after {
   content: '+';
   flex: none;
   width: 1rem;
@@ -326,7 +329,8 @@ h2 {
   color: hsl(var(--muted-foreground));
 }
 
-.faq details[open] summary::after {
+.faq details[open] summary::after,
+.news[open] summary::after {
   content: '-';
 }
 
@@ -334,6 +338,57 @@ h2 {
   margin: 0 0 1rem;
   color: hsl(var(--muted-foreground));
   text-wrap: pretty;
+}
+
+/* announcements: closed by default, ringed in the theme accent so it reads as new */
+.news {
+  max-width: 44rem;
+  margin-bottom: 2rem;
+  padding-inline: 1rem;
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--primary));
+  border-radius: 8px;
+  box-shadow: 0 0 0 3px hsl(var(--primary) / 0.2), 0 0 1rem hsl(var(--primary) / 0.25);
+}
+
+.news summary {
+  justify-content: flex-start;
+  gap: 0.75rem;
+}
+
+.news summary::after {
+  margin-left: auto;
+}
+
+.news-tag {
+  flex: none;
+  padding: 0.125rem 0.5rem;
+  background: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  border-radius: 999px;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.news ul {
+  margin: 0;
+  padding: 0 0 0.5rem;
+  list-style: none;
+  color: hsl(var(--muted-foreground));
+}
+
+.news li {
+  padding-block: 0.5rem;
+  border-top: 1px solid hsl(var(--border));
+  text-wrap: pretty;
+}
+
+.news li a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  font-weight: 600;
 }
 
 /* a video poster linking to its watch page */
