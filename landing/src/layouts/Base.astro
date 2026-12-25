@@ -103,8 +103,12 @@ const nav = [
         event.preventDefault();
         scrollTo(0, 0);
       });
-      // browsers without scroll timelines: hide the button near the top
-      if (!window.CSS || !CSS.supports('animation-timeline: scroll()')) {
+      // scroll-timeline reveals at 100% on non-scrollable pages; hide the button when there is nothing to scroll
+      if (window.CSS && CSS.supports('animation-timeline: scroll()')) {
+        const sync = () => toTop.classList.toggle('is-hidden', document.documentElement.scrollHeight <= innerHeight + 300);
+        addEventListener('resize', sync, { passive: true });
+        sync();
+      } else {
         const sync = () => toTop.classList.toggle('is-hidden', scrollY < 300);
         addEventListener('scroll', sync, { passive: true });
         sync();

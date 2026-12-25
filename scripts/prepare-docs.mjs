@@ -178,16 +178,18 @@ export function transformMarkdown(src, fromRel, videos = [], source = DOCS) {
     for (const j of [...adjacentRule(i, 1), ...adjacentRule(i, -1)]) drop.add(j);
   }
 
-  const isTocItem = (l) => {
+  const isSamePageToc = (l) => {
     if (!/^\s*[-*]\s/.test(l)) return false;
     const targets = [...l.matchAll(/\]\(([^)]*)\)/g)].map((m) => m[1]);
     return targets.length > 0 && targets.every((t) => t.startsWith('#'));
   };
+  const isBareLinkItem = (l) => /^\s*[-*]\s+\[[^\]]+\]\([^)]+\)\s*$/.test(l);
+  const isTocItem = (l) => isSamePageToc(l) || isBareLinkItem(l);
   lines.forEach((l, i) => {
     if (fenced[i] || !/^##\s+(Contents|Table of Contents)\s*$/.test(l) || drop.has(i)) return;
     let end = i + 1;
     while (end < lines.length && !(!fenced[end] && /^#{1,6}\s/.test(lines[end])) && (!lines[end].trim() || (!fenced[end] && isTocItem(lines[end])))) end++;
-    if (lines.slice(i + 1, end).some((l) => l.trim())) {
+    if (lines.slice(i + 1, end).some((line, k) => !fenced[i + 1 + k] && isSamePageToc(line))) {
       for (let j = i; j < end; j++) drop.add(j);
     }
   });

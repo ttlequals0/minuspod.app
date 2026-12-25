@@ -4,6 +4,7 @@ import { pitch } from '../generated/pitch.json';
 import home from '../generated/home.md?raw';
 import { faq } from '../data/faq';
 import { news } from '../data/news';
+import { macDownloadUrl, release } from '../lib/release';
 import { formatLength, videoUrl, watchPath } from '../lib/video';
 import { REPO_URL } from '../../../shared/repo.mjs';
 import { DOCS_SITE } from '../../../shared/social.mjs';
@@ -17,8 +18,10 @@ export const GET: APIRoute = ({ site }) => {
     pitch,
     '',
     `- Documentation: ${DOCS_SITE}/`,
-    `- Model Benchmark: ${DOCS_SITE}/benchmarks/llm/`,
+    `- Model benchmark: ${DOCS_SITE}/benchmarks/llm/`,
     `- Source and releases: ${REPO_URL}`,
+    ...(release ? [`- Latest stable release: v${release.version} (${release.url})`] : []),
+    `- Download Mac app (Apple silicon, macOS 14+): ${macDownloadUrl}`,
     '- Demo: https://demo.minuspod.app/',
     `- Gallery: ${abs('/gallery/')}`,
   ];

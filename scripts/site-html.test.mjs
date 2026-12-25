@@ -55,6 +55,32 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
     expect(html).toMatch(/<a class="icon-link" href="https:\/\/www\.reddit\.com\/r\/MinusPod\/" aria-label="r\/MinusPod on Reddit">\s*<svg[^>]*aria-hidden="true"/);
   });
 
+  test('hero includes Mac app download next to View on GitHub and links latest stable release when present', () => {
+    const stats = JSON.parse(readFileSync(new URL('../shared/generated/repo-stats.json', import.meta.url), 'utf8'));
+    const ghIdx = html.indexOf('View on GitHub');
+    const macIdx = html.indexOf('Download Mac app');
+    const demoIdx = html.indexOf('Try the demo');
+    expect(ghIdx).toBeGreaterThan(-1);
+    expect(macIdx).toBeGreaterThan(ghIdx);
+    expect(demoIdx).toBeGreaterThan(macIdx);
+    expect(html).toContain('Apple silicon, macOS 14+');
+    expect(html).toContain('Model benchmark');
+    expect(html).not.toContain('Model Benchmark');
+    const expectedMacHref = stats.release?.macDownloadUrl ?? stats.release?.url ?? 'https://github.com/ttlequals0/MinusPod/releases/latest';
+    expect(html).toContain(`href="${expectedMacHref}"`);
+    if (stats.release) {
+      expect(html).toContain(`<a href="${stats.release.url}">Latest stable: v${stats.release.version}</a>`);
+    }
+    const twin = readFileSync(new URL('../landing/dist/index.md', import.meta.url), 'utf8');
+    expect(twin).toContain('- Model benchmark: https://minuspod.app/docs/benchmarks/llm/');
+    expect(twin).toContain(`- Download Mac app (Apple silicon, macOS 14+): ${expectedMacHref}`);
+  });
+
+  test('404 page links back to the home page with a button', () => {
+    const notFound = page('../landing/dist/404.html');
+    expect(notFound).toContain('class="btn btn-primary" href="/">Back to the home page</a>');
+  });
+
   test('landing head carries the social and structured-data tags', () => {
     expect(html).toMatch(/<title>MinusPod: [^<]+<\/title>/);
     expect(html).toContain('<meta property="og:url" content="https://minuspod.app/">');
@@ -67,6 +93,7 @@ describe.skipIf(!html)('landing built html (build landing first)', () => {
     const graph = JSON.parse(ld[1])['@graph'];
     expect(graph.map((n) => n['@type'])).toEqual(['WebSite', 'Organization', 'SoftwareApplication', 'FAQPage']);
     expect(graph[1].sameAs).toContain('https://github.com/ttlequals0/MinusPod');
+    expect(graph[2].operatingSystem).toContain('macOS');
   });
 
   test('the home page carries the README sections with poster links and no player', () => {
@@ -123,6 +150,14 @@ describe.skipIf(!docsHtml)('docs built html (build docs first)', () => {
     const doc = page('../docs/dist/docs/how-it-works/index.html');
     expect(doc).toContain('<a href="https://minuspod.app/watch/how-it-works/" data-video="https://minuspod.app/videos/minuspod-how-it-works-landscape.mp4"');
     expect(doc).not.toContain('<video');
+  });
+
+  test('installation page strips its full Contents TOC without leaving orphaned links', () => {
+    const install = page('../docs/dist/docs/installation/index.html');
+    const main = install.slice(install.indexOf('<div class="sl-markdown-content">'));
+    const firstHeading = main.indexOf('<h2');
+    expect(firstHeading).toBeGreaterThan(-1);
+    expect(main.slice(0, firstHeading)).not.toContain('<ul');
   });
 
   test('docs header renders the shared picker', () => {
