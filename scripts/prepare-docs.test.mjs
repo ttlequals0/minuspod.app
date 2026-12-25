@@ -166,6 +166,15 @@ test('keeps a Contents section made of cross-page links', () => {
   expect(body).toContain('[Held](/docs/web-interface/#held-for-review)');
 });
 
+test('drops a Contents TOC that mixes same-page anchors with a bare sibling doc link', () => {
+  const src = '# Installation\n\n## Contents\n\n- [Choose a setup](#choose-a-setup)\n- [Docker Desktop](docker-desktop.md)\n- [Without an LLM](#without-an-llm)\n\n## Choose a setup\n\nBody.\n';
+  const { body } = transformMarkdown(src, 'installation.md');
+  expect(body).not.toContain('Contents');
+  expect(body).not.toContain('docker-desktop');
+  expect(body).not.toContain('(#without-an-llm)');
+  expect(body.trimStart().startsWith('## Choose a setup')).toBe(true);
+});
+
 test('throws on a video line with no matching table row', () => {
   const src = '# H\n\nhttps://github.com/user-attachments/assets/0000-unknown\n';
   expect(() => transformMarkdown(src, 'glossary.md', videoIndex(videosReadme))).toThrow(/glossary\.md.*0000-unknown/);

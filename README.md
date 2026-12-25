@@ -12,7 +12,7 @@ The one exception is the home page FAQ in `landing/src/data/faq.ts`, which is up
 - `.main/`: clone of MinusPod main with its history and no old blobs; the video and page dates come from the history (gitignored)
 - `.jev/`: shallow clone of MinusPodJev main, the source of the Jev benchmark pages (gitignored)
 - `shared/theme/`: the theme picker both sites use (cookie store, inline bootstrap, picker wiring)
-- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts. `docs-pages.json` holds the docs pages the landing sitemap and `llms.txt` list
+- `shared/generated/`: `npm run generate` output (gitignored): `tokens.css` with every pair from the app's `themes.ts`, `themes.json` for the pickers, and `repo-stats.json` with the landing footer's star and fork counts and the latest stable release metadata. `docs-pages.json` holds the docs pages the landing sitemap and `llms.txt` list
 
 Both sites show the same theme list as the app. The choice is stored in a `minuspod-theme` cookie, so the landing page and the docs open in the same pair and mode.
 

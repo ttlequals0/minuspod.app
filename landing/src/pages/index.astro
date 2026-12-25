@@ -7,6 +7,7 @@ import { pitch } from '../generated/pitch.json';
 import { Content as Readme } from '../generated/home.md';
 import { faq } from '../data/faq';
 import { news } from '../data/news';
+import { macDownloadUrl, release } from '../lib/release';
 import { DOCS_SITE, SITE_NAME, SOCIAL_IMAGE_PATH, hasSocialImage } from '../../../shared/social.mjs';
 import { REPO_URL } from '../../../shared/repo.mjs';
 
@@ -29,7 +30,9 @@ const jsonLd = {
       url: home,
       description: pitch,
       applicationCategory: 'MultimediaApplication',
-      operatingSystem: 'Linux, Docker',
+      operatingSystem: 'macOS (Apple silicon), Linux, Docker',
+      ...(release?.version && { softwareVersion: release.version }),
+      ...(release?.macDownloadUrl && { downloadUrl: release.macDownloadUrl }),
       offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
       license: `${REPO_URL}/blob/main/LICENSE`,
       codeRepository: REPO_URL,
@@ -47,7 +50,12 @@ const jsonLd = {
     <summary><span class="news-tag">New</span> What's new in MinusPod</summary>
     <ul>
       {news.map(({ title, text, href }) => (
-        <li><a href={href}>{title}</a> {text}</li>
+        <li>
+          <a class="news-item" href={href}>
+            <span class="news-title">{title}</span>
+            <span class="news-text">{text}</span>
+          </a>
+        </li>
       ))}
     </ul>
   </details>
@@ -59,9 +67,23 @@ const jsonLd = {
     <h1>{heading}</h1>
     <p class="pitch">{description}</p>
     <div class="actions">
-      <Button variant="primary" href={REPO_URL}>View on GitHub</Button>
+      <div class="action-group">
+        <Button variant="primary" href={REPO_URL}>View on GitHub</Button>
+        {release && (
+          <p class="action-sub">
+            <a href={release.url}>Latest stable: v{release.version}</a>
+          </p>
+        )}
+      </div>
+      <div class="action-group">
+        <Button variant="secondary" href={macDownloadUrl}>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" /><polyline points="7 10 12 15 17 10" /><line x1="12" y1="15" x2="12" y2="3" /></svg>
+          Download Mac app
+        </Button>
+        <p class="action-sub">Apple silicon, macOS 14+</p>
+      </div>
       <Button variant="secondary" href="https://demo.minuspod.app/">Try the demo</Button>
-      <Button variant="secondary" href={`${DOCS_SITE}/benchmarks/llm/`}>Model Benchmark</Button>
+      <Button variant="secondary" href={`${DOCS_SITE}/benchmarks/llm/`}>Model benchmark</Button>
     </div>
     <p class="detail">{detail}</p>
   </section>
