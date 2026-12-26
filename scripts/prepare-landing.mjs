@@ -66,8 +66,8 @@ function stripTags(text) {
 }
 
 export function extractPitch(readme) {
-  const para = readme.split(/\n\s*\n/).find((p) => p.trim().startsWith('MinusPod is'));
-  if (!para) throw new Error('Pitch paragraph starting with "MinusPod is" not found');
+  const para = readme.split(/\n\s*\n/).find((p) => p.trim().startsWith('MinusPod '));
+  if (!para) throw new Error('Pitch paragraph starting with "MinusPod" not found');
   return stripMarkdown(stripTags(para).replace(/\s*\n\s*/g, ' ').trim());
 }
 
