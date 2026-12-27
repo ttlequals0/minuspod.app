@@ -90,7 +90,10 @@ const readmeLinks = (line, anchors) =>
     return target === null ? label : `${bang}[${label}](${target.startsWith('/') ? DOCS_SITE + target : target}${title})`;
   });
 
-export function homeMarkdown(readme, rows) {
+// the README cannot name a version; the site knows the DMG
+const MAC_DOWNLOAD_STEP = /^1\. Download `MinusPod-<version>-arm64\.dmg`/;
+
+export function homeMarkdown(readme, rows, macDownloadUrl = null) {
   const lines = readme.split('\n');
   const fenced = fenceMask(lines);
   const sections = sectionOf(lines, fenced);
@@ -114,6 +117,7 @@ export function homeMarkdown(readme, rows) {
       if (!row) throw new Error(`prepare-landing: no video for the README section "${section}"`);
       return out.push(posterLink(row));
     }
+    if (macDownloadUrl && MAC_DOWNLOAD_STEP.test(line)) return out.push(`1. Download [${macDownloadUrl.split('/').pop()}](${macDownloadUrl}).`);
     out.push(readmeLinks(line, anchors));
   });
   const missing = Object.keys(HOME_SECTIONS).filter((s) => !sections.includes(s));
@@ -198,7 +202,9 @@ if (isMain(import.meta.url)) {
   writeFileSync(`${genOut}/screenshots.json`, JSON.stringify(groups, null, 2) + '\n');
   const readme = readFileSync(`${main}/README.md`, 'utf8');
   const pitch = extractPitch(readme);
-  writeFileSync(`${genOut}/home.md`, homeMarkdown(readme, rows));
+  const statsFile = resolve(repoRoot, 'shared/generated/repo-stats.json');
+  const macDownloadUrl = existsSync(statsFile) ? JSON.parse(readFileSync(statsFile, 'utf8')).release?.macDownloadUrl : null;
+  writeFileSync(`${genOut}/home.md`, homeMarkdown(readme, rows, macDownloadUrl));
   writeFileSync(`${genOut}/pitch.json`, JSON.stringify({ pitch }, null, 2) + '\n');
   console.log(`prepare-landing: ${mp4s.length} videos (${rendered} posters rendered), ${shots.length} screenshots in ${groups.length} groups, ${BRAND.length} brand files, ${rows.length} table rows`);
 }

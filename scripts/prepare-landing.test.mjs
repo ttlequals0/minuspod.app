@@ -140,6 +140,15 @@ test('homeMarkdown keeps the listed README sections with site links and poster l
   expect(md).not.toMatch(/intro|License|MIT|user-attachments/);
 });
 
+test('homeMarkdown links Mac app step 1 to the DMG when the release has one', () => {
+  const step = '1. Download `MinusPod-<version>-arm64.dmg` from the newest release on the [Releases page](https://github.com/ttlequals0/MinusPod/releases) that has one.';
+  const readme = README.replace('Open the app.', step);
+  const rows = [{ name: 'how-it-works', title: 'How it works' }];
+  const url = 'https://github.com/ttlequals0/MinusPod/releases/download/v2.105.8/MinusPod-2.105.8-arm64.dmg';
+  expect(homeMarkdown(readme, rows, url)).toContain(`1. Download [MinusPod-2.105.8-arm64.dmg](${url}).`);
+  expect(homeMarkdown(readme, rows)).toContain(step);
+});
+
 test('homeMarkdown fails on a missing section or an unmapped video', () => {
   expect(() => homeMarkdown(README.replace('## Quick start', '## Start'), [{ name: 'how-it-works', title: 't' }])).toThrow(/sections not found: Quick start/);
   expect(() => homeMarkdown(README, [])).toThrow(/no video for the README section "How it works"/);
