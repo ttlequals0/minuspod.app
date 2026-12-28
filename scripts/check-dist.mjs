@@ -211,15 +211,19 @@ export function agentProblems(distDir, origin, hosts = new Map()) {
       if (located && !resolveTarget(located[0], join(root, 'index.html'), located[1])) problems.push(`agent: api-catalog href ${href}`);
     }
   }
-  // llms.txt sits at the root of the host; its links to mapped hosts must be built files
+  // llms.txt and hello.txt sit at the root of the host; their links to mapped hosts must be built files
   if (!base) {
-    const llms = read('llms.txt');
-    if (llms === null) problems.push('agent: llms.txt missing');
-    for (const [, title, href] of (llms ?? '').matchAll(/\[([^\]]*)\]\(([^)]*)\)/g)) {
-      const located = locate(href, root, hosts);
-      if (!title || title === 'undefined') problems.push(`agent: llms.txt link to ${href} has no title`);
-      if (located && !resolveTarget(located[0], join(root, 'index.html'), located[1])) problems.push(`agent: llms.txt href ${href}`);
-    }
+    const [, hello] = ['llms.txt', 'hello.txt'].map((name) => {
+      const text = read(name);
+      if (text === null) problems.push(`agent: ${name} missing`);
+      for (const [, title, href] of (text ?? '').matchAll(/\[([^\]]*)\]\(([^)]*)\)/g)) {
+        const located = locate(href, root, hosts);
+        if (!title || title === 'undefined') problems.push(`agent: ${name} link to ${href} has no title`);
+        if (located && !resolveTarget(located[0], join(root, 'index.html'), located[1])) problems.push(`agent: ${name} href ${href}`);
+      }
+      return text;
+    });
+    if (hello !== null && !hello.startsWith('# Hello\n')) problems.push('agent: hello.txt does not start with # Hello');
   }
   if (!base && !/^\/\.well-known\/api-catalog\n\s+Content-Type: application\/linkset\+json/m.test(read('_headers') ?? '')) problems.push('agent: _headers lacks the api-catalog Content-Type');
   const config = join(root, '..', 'wrangler.jsonc');

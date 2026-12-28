@@ -135,6 +135,7 @@ const site = (extra = {}) =>
           'dist/.well-known/api-catalog': CATALOG,
           'dist/_headers': HEADERS,
           'dist/llms.txt': '# Site\n\n- [Gallery](/gallery.md): g\n- [API](https://docs.example/api/)\n- [Repo](https://github.com/x/y)\n',
+          'dist/hello.txt': '# Hello\nA site.\n\n# Rules\n- Search: yes\n\n# Guide\n- [Gallery](/gallery.md): g\n',
           'dist/_astro/a.css': '',
           'dist/videos/a.jpg': '',
           'wrangler.jsonc': WRANGLER,
@@ -235,6 +236,16 @@ test('agentProblems reports a missing dist and an empty linkset', () => {
   expect(agentProblems('/nonexistent-dist-dir', 'https://site.example')).toEqual(['agent: /nonexistent-dist-dir missing']);
   expect(agentProblems(site({ 'dist/.well-known/api-catalog': '{"linkset":[]}' }), 'https://site.example', hosts)).toEqual(['agent: api-catalog linkset is empty']);
   expect(agentProblems(site({ 'dist/llms.txt': null }), 'https://site.example', hosts)).toEqual(['agent: llms.txt missing']);
+});
+
+test('agentProblems checks hello.txt against its spec and the dist', () => {
+  expect(agentProblems(site({ 'dist/hello.txt': null }), 'https://site.example', hosts)).toEqual(['agent: hello.txt missing']);
+  const hello = '# Site\n\n# Rules\n- Search: no\n\n# Guide\n- [Gone](/gone.md)\n- [](https://docs.example/api/)\n';
+  expect(agentProblems(site({ 'dist/hello.txt': hello }), 'https://site.example', hosts).sort()).toEqual([
+    'agent: hello.txt does not start with # Hello',
+    'agent: hello.txt href /gone.md',
+    'agent: hello.txt link to https://docs.example/api/ has no title',
+  ]);
 });
 
 test('workerFirstProblems flags exclusions that match nothing in the dist', () => {
