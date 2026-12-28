@@ -9,6 +9,9 @@ export const sitemapXml = (pages) =>
     .map(({ loc, lastmod }) => `  <url><loc>${escape(loc)}</loc>${lastmod ? `<lastmod>${lastmod}</lastmod>` : ''}</url>`)
     .join('\n')}\n</urlset>\n`;
 
+// absolute URLs in sitemap order, each with the lastmod the build knows
+export const sitemapUrls = (site, names, lastmod = {}, base = '') =>
+  names.map((n) => ({ loc: new URL(base + routePath(n), site).href, lastmod: lastmod[n] })).sort((a, b) => (a.loc < b.loc ? -1 : 1));
+
 // Astro static endpoint body; the content type comes from the .xml extension at serve time
-export const sitemapResponse = (site, names, lastmod = {}, base = '') =>
-  new Response(sitemapXml(names.map((n) => ({ loc: new URL(base + routePath(n), site).href, lastmod: lastmod[n] })).sort((a, b) => (a.loc < b.loc ? -1 : 1))));
+export const sitemapResponse = (site, names, lastmod = {}, base = '') => new Response(sitemapXml(sitemapUrls(site, names, lastmod, base)));

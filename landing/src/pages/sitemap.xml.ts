@@ -1,25 +1,5 @@
 import type { APIRoute } from 'astro';
-import lastmod from '../generated/lastmod.json';
-import docsPages from '../../../shared/generated/docs-pages.json';
-import { DOCS_BASE } from '../../../shared/social.mjs';
-import { sitemapResponse } from '../../../shared/sitemap.mjs';
+import { sitemapXml } from '../../../shared/sitemap.mjs';
+import { sitePages } from '../lib/site-pages';
 
-type Page = { getStaticPaths: () => { params: Record<string, string> }[] };
-
-const files = import.meta.glob<Page>('./**/*.astro');
-
-export const GET: APIRoute = async ({ site }) => {
-  const pages = await Promise.all(
-    Object.entries(files).map(async ([file, load]) => {
-      const name = file.replace(/^\.\//, '').replace(/\.astro$/, '');
-      if (name === '404') return [];
-      if (!name.includes('[')) return [name];
-      // a dynamic route lists one page for each path it builds
-      const { getStaticPaths } = await load();
-      return getStaticPaths().map(({ params }) => name.replace(/\[(?:\.\.\.)?(\w+)\]/g, (m, key) => params[key]));
-    }),
-  );
-  // the docs are another Worker on this host; prepare-docs lists their pages
-  const docs = docsPages.map(({ name, lastmod }) => [`${DOCS_BASE.slice(1)}${name && `/${name}`}`, lastmod]);
-  return sitemapResponse(site!, [...pages.flat(), ...docs.map(([name]) => name)], { ...lastmod, ...Object.fromEntries(docs) });
-};
+export const GET: APIRoute = async ({ site }) => new Response(sitemapXml(await sitePages(site!)));
