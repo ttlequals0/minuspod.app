@@ -321,5 +321,9 @@ test('a server repo page links to its sibling pages, its images and the rest on 
   expect(rewriteLink('status.md', 'docs/api.md', source)).toBe('https://github.com/ttlequals0/Culvert/blob/main/docs/status.md');
   expect(rewriteLink('../contract/protocol.md', 'docs/api.md', source)).toBe('https://github.com/ttlequals0/Culvert/blob/main/contract/protocol.md');
   expect(rewriteLink('assets/logo.svg', 'README.md', source)).toBe('/developer/culvert/assets/logo.svg');
-  expect([...assets]).toEqual([['assets/logo.svg', '/developer/culvert/assets/logo.svg']]);
+  expect(rewriteLink('images/wf-overview-light.svg', 'docs/workflows.md', source)).toBe('/developer/culvert/docs/images/wf-overview-light.svg');
+  expect([...assets]).toEqual([
+    ['assets/logo.svg', '/developer/culvert/assets/logo.svg'],
+    ['docs/images/wf-overview-light.svg', '/developer/culvert/docs/images/wf-overview-light.svg'],
+  ]);
 });
