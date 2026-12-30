@@ -4,7 +4,7 @@ import { audience, developerFrontmatter, developerPages, developerSidebar } from
 test('a server repo publishes its docs but the maintainer files, with the index as the section root', () => {
   const names = ['README.md', 'api.md', 'DEPLOYMENT.md', 'status.md', 'build-plan.md', 'audit-2026-12-21.md', 'releasing.md', 'notes.txt'];
   expect(developerPages('culvert', names)).toEqual({
-    'docs/README.md': { slug: 'developer/culvert' },
+    'README.md': { slug: 'developer/culvert' },
     'docs/DEPLOYMENT.md': { slug: 'developer/culvert/deployment' },
     'docs/api.md': { slug: 'developer/culvert/api' },
   });

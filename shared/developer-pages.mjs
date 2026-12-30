@@ -9,10 +9,11 @@ export const audience = (slug) => (isDeveloperSlug(slug) ? 'developer' : 'user')
 // MinusPod docs pages (by page key) that are published in the Developer section.
 export const MAIN_DEVELOPER = { 'admin-dashboard': 'Admin dashboard' };
 
-// Server repos published under /developer/<key>/: every docs/*.md but the maintainer files in
-// skip, with index as the overview page.
+// Server repos published under /developer/<key>/: every docs/*.md but the files in skip, with
+// index as the overview page. The root README is the index because it has the logo; Culvert's
+// docs/README.md is a contents list the sidebar replaces.
 export const DEVELOPER_REPOS = {
-  culvert: { name: 'Culvert', env: 'CULVERT_REPO_DIR', dir: '.culvert', index: 'docs/README.md', skip: /^(audit-.*|build-plan|releasing|status)\.md$/ },
+  culvert: { name: 'Culvert', env: 'CULVERT_REPO_DIR', dir: '.culvert', index: 'README.md', skip: /^(README|audit-.*|build-plan|releasing|status)\.md$/ },
   adsieve: { name: 'AdSieve', env: 'ADSIEVE_REPO_DIR', dir: '.adsieve', index: 'README.md', skip: /^(minuspod-app-steps-.*|status)\.md$/ },
 };
 
