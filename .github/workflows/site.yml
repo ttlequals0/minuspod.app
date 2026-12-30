@@ -47,6 +47,18 @@ jobs:
           ref: main
           path: .jev
           fetch-depth: 1
+      - uses: actions/checkout@v5
+        with:
+          repository: ttlequals0/Culvert
+          ref: main
+          path: .culvert
+          fetch-depth: 1
+      - uses: actions/checkout@v5
+        with:
+          repository: ttlequals0/AdSieve
+          ref: main
+          path: .adsieve
+          fetch-depth: 1
       - uses: actions/setup-node@v5
         with:
           node-version-file: .nvmrc

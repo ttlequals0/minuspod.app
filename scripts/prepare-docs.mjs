@@ -1,7 +1,7 @@
 import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { isMain, resetDir } from './lib/cli.mjs';
-import { jevDir, mainDir, repoRoot } from './lib/main-dir.mjs';
+import { developerDir, jevDir, mainDir, repoRoot } from './lib/main-dir.mjs';
 import { lastCommitDates } from './lib/git.mjs';
 import { ATTR_RE, HEADING, LINK_RE, NON_PROSE, fenceMask, firstH1, firstParagraph, headingSlug, isExternalHref, isNavLine, mapSrcset, describeText } from './lib/md.mjs';
 import { videoIndex } from './lib/videos.mjs';
@@ -9,6 +9,7 @@ import { writeIco } from './lib/ico.mjs';
 import { TITLE_MAX, loadSiteTitles } from './lib/site-titles.mjs';
 import { apiPages } from './lib/openapi-md.mjs';
 import { ARCHIVE_DIR, ARCHIVE_SLUG, BENCHMARK_PAGES, RESULTS_SLUG } from '../shared/benchmark-pages.mjs';
+import { DEVELOPER_REPOS, DEVELOPER_SLUG, MAIN_DEVELOPER, developerFrontmatter, developerPages } from '../shared/developer-pages.mjs';
 import { parse as parseYaml } from 'yaml';
 import { REPO_ONLY, REPO_URL } from '../shared/repo.mjs';
 import { DOCS_BASE, LANDING_SITE, titleTag } from '../shared/social.mjs';
@@ -21,14 +22,24 @@ const VIDEOS_README = 'videos/README.md';
 export const VIDEO_LINE = /^https:\/\/github\.com\/user-attachments\/assets\/([\w-]+)$/;
 const THEMED_PICTURE = /<picture>\s*<source\b([^>]*)>\s*<img\b([^>]*?)\s*\/?>\s*<\/picture>/g;
 
-// Lowercased page path without .md; a trailing README names its directory.
-export const pageKey = (rel) => rel.slice(0, -3).toLowerCase().replace(/(^|\/)readme$/, '');
+// Lowercased page path without .md; a trailing README names its directory. Developer pages move
+// under their section.
+export const pageKey = (rel) => {
+  const key = rel.slice(0, -3).toLowerCase().replace(/(^|\/)readme$/, '');
+  return key in MAIN_DEVELOPER ? `${DEVELOPER_SLUG}/${key}` : key;
+};
 
 // Where a page comes from: the repo, the directory its relative path is under, the page table
 // for cross-links, and its slug when it does not follow from the path. Docs pages are the default.
 const REPOS = {
   main: { gh: REPO_URL, assetRoot: 'benchmarks/', publicRoot: '/benchmarks/' },
   jev: { gh: GH_JEV, assetRoot: 'benchmark/', publicRoot: '/benchmarks/jev/' },
+  ...Object.fromEntries(
+    Object.entries(DEVELOPER_REPOS).map(([key, { name }]) => [
+      key,
+      { gh: `https://github.com/ttlequals0/${name}`, assetRoot: 'assets/', publicRoot: `/${DEVELOPER_SLUG}/${key}/assets/` },
+    ]),
+  ),
 };
 const DOCS = { repo: 'main', base: 'docs', pages: BENCHMARK_PAGES };
 const IMAGE = /\.(svg|png|jpe?g|webp|gif)$/i;
@@ -311,6 +322,8 @@ if (isMain(import.meta.url)) {
   };
   const dates = archiveDates(join(main, ARCHIVE_DIR));
   const pages = { main: { ...BENCHMARK_PAGES.main, ...archivePages(dates) }, jev: BENCHMARK_PAGES.jev };
+  const developerDirs = Object.keys(DEVELOPER_REPOS).map((key) => [key, developerDir(key)]);
+  for (const [key, dir] of developerDirs) pages[key] = developerPages(key, readdirSync(join(dir, 'docs')));
   const files = listMarkdown(docsDir);
   const titles = loadSiteTitles(main).docs;
   // shown on the page and listed as lastmod in the sitemap; the Jev clone is depth 1 and has no dates
@@ -330,6 +343,14 @@ if (isMain(import.meta.url)) {
     if (existsSync(join(docsDir, name))) cpSync(join(docsDir, name), dest, { recursive: true });
   }
 
+  const copyAssets = (dir, assets) => {
+    for (const [asset, publicPath] of assets) {
+      const dest = join(root, 'docs/public', publicPath);
+      mkdirSync(dirname(dest), { recursive: true });
+      cpSync(join(dir, asset), dest);
+    }
+  };
+
   // benchmark pages from both repos, with the images they reference
   rmSync(join(root, 'docs/public/benchmarks'), { recursive: true, force: true });
   let benchmarkPages = 0;
@@ -346,14 +367,25 @@ if (isMain(import.meta.url)) {
       if (cfg.noindex) page.frontmatter.noindex = true;
       write(`${cfg.slug}.md`, page);
       benchmarkPages++;
-      for (const [asset, publicPath] of assets) {
-        const dest = join(root, 'docs/public', publicPath);
-        mkdirSync(dirname(dest), { recursive: true });
-        cpSync(join(dir, asset), dest);
-      }
+      copyAssets(dir, assets);
     }
   }
   write(`${ARCHIVE_SLUG}/index.md`, archiveIndex(dates));
+
+  // the server repos of the Developer section; depth 1 clones, so no dates
+  rmSync(join(root, 'docs/public', DEVELOPER_SLUG), { recursive: true, force: true });
+  let developerCount = 0;
+  for (const [key, dir] of developerDirs) {
+    for (const [repoPath, { slug }] of Object.entries(pages[key])) {
+      const assets = new Map();
+      const page = transformMarkdown(readFileSync(join(dir, repoPath), 'utf8'), repoPath, [], { repo: key, base: '', slug, pages, assets });
+      const isIndex = repoPath === DEVELOPER_REPOS[key].index;
+      Object.assign(page.frontmatter, developerFrontmatter(key, page.frontmatter.title, repoPath));
+      write(isIndex ? `${slug}/index.md` : `${slug}.md`, page);
+      developerCount++;
+      copyAssets(dir, assets);
+    }
+  }
 
   // the app serves its spec with the running version; the docs copy carries the release it was built from
   const version = /__version__ = "([^"]+)"/.exec(readFileSync(join(main, 'version.py'), 'utf8'))?.[1];
@@ -375,5 +407,5 @@ if (isMain(import.meta.url)) {
   for (const f of ['favicon.svg', 'apple-touch-icon.png']) cpSync(join(main, 'frontend/public', f), join(root, 'docs/public', f));
   await writeIco(join(main, 'frontend/public/favicon.svg'), join(root, 'docs/public/favicon.ico'));
 
-  console.log(`prepare-docs: wrote ${files.length} pages, ${benchmarkPages + 1} benchmark pages and ${api.length} API reference pages`);
+  console.log(`prepare-docs: wrote ${files.length} pages, ${benchmarkPages + 1} benchmark pages, ${developerCount} developer pages and ${api.length} API reference pages`);
 }

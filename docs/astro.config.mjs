@@ -2,10 +2,12 @@ import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import starlight from '@astrojs/starlight';
 import { existsSync, readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
 import { beaconToken } from '../shared/beacon.mjs';
 import { collapseGroups, presentPages } from '../shared/sidebar.mjs';
 import { REPO_URL } from '../shared/repo.mjs';
 import { benchmarkSidebar, isNoindexPath } from '../shared/benchmark-pages.mjs';
+import { developerSidebar } from '../shared/developer-pages.mjs';
 import { DOCS_BASE, LANDING_SITE, SITE_NAME, SOCIAL_IMAGE_ALT, SOCIAL_IMAGE_URL, hasSocialImage } from '../shared/social.mjs';
 
 function beaconHead() {
@@ -95,6 +97,7 @@ export const SIDEBAR = collapseGroups(presentPages([
     ],
   },
   benchmarkSidebar(),
+  developerSidebar(),
 ], hasPage));
 
 // Starlight sets twitter:card to summary_large_image without an image; the landing poster fills it
@@ -110,6 +113,8 @@ function socialImageHead() {
 }
 
 export default defineConfig({
+  // Starlight's search gets the PagefindUI that adds the developer docs checkbox
+  vite: { resolve: { alias: [{ find: /^@pagefind\/default-ui$/, replacement: fileURLToPath(new URL('./src/lib/pagefind-ui.js', import.meta.url)) }] } },
   site: LANDING_SITE,
   base: DOCS_BASE,
   // nested, so the Worker's asset paths match the URLs

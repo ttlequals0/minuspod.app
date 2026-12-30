@@ -169,3 +169,27 @@ html:root[data-theme] .expressive-code {
     transition: none;
   }
 }
+
+/* The developer docs checkbox replaces Pagefind's own filter panel (src/lib/pagefind-ui.js). */
+#starlight__search .pagefind-ui__filter-panel {
+  display: none;
+}
+
+#starlight__search .developer-docs-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  color: var(--sl-color-gray-2);
+  font-size: var(--sl-text-sm);
+  cursor: pointer;
+}
+
+/* Pagefind's reset strips the native checkbox. */
+#starlight__search .developer-docs-toggle input {
+  appearance: auto;
+  margin: 0;
+  width: 1.125rem;
+  height: 1.125rem;
+  accent-color: var(--sl-color-accent);
+}

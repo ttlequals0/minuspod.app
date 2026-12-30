@@ -11,8 +11,8 @@ export function guide(site: URL): string {
   const docs = docsPages
     .map((p) => ({ ...p, line: item(p.title, markdownPath(`${DOCS_BASE}/${p.name}`, DOCS_BASE), p.description) }))
     .sort((a, b) => a.name.localeCompare(b.name));
-  const group = (p: { name: string }) => /^(api|benchmarks)(\/|$)/.exec(p.name)?.[1] ?? 'guides';
-  const { api = [], benchmarks = [], guides = [] } = Object.groupBy(docs, group);
+  const group = (p: { name: string }) => /^(api|benchmarks|developer)(\/|$)/.exec(p.name)?.[1] ?? 'guides';
+  const { api = [], benchmarks = [], developer = [], guides = [] } = Object.groupBy(docs, group);
   const section = (title: string, lines: string[]) => [`## ${title}`, '', ...lines].join('\n');
   return [
     section('Start here', [
@@ -26,6 +26,7 @@ export function guide(site: URL): string {
       item('OpenAPI spec (YAML)', `${DOCS_BASE}/openapi.yaml`),
       item('OpenAPI spec (JSON)', `${DOCS_BASE}/openapi.json`),
     ]),
+    section('Developer docs', developer.map((p) => p.line)),
     section('Videos', videos.map((v) => item(v.pageTitle, markdownPath(watchPath(v.name)), v.summary))),
     section('Optional', [...benchmarks.map((p) => p.line), item('Gallery', markdownPath('/gallery/'), 'Every video and screenshot of the web UI')]),
   ].join('\n\n');
