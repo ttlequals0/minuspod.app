@@ -46,7 +46,10 @@ landing/public/screenshots/
 # Source repo checkouts and generated assets
 .main/
 .jev/
+.culvert/
+.adsieve/
 docs/public/benchmarks/
+docs/public/developer/
 docs/public/images/
 docs/public/screenshots/
 docs/public/schemas/

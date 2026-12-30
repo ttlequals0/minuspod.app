@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# Clones (or refreshes) the source repos the build reads: MinusPod into .main and MinusPodJev
-# into .jev. A repo whose *_REPO_DIR variable points at a local checkout is skipped.
+# Clones (or refreshes) the source repos the build reads: MinusPod into .main, MinusPodJev
+# into .jev, Culvert into .culvert and AdSieve into .adsieve. A repo whose *_REPO_DIR variable points at a local checkout is skipped.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -21,3 +21,5 @@ fetch() {
 # every commit but no old blobs: prepare-landing dates each video by its last commit
 [ -n "${MAIN_REPO_DIR:-}" ] || fetch MinusPod .main --filter=blob:none
 [ -n "${JEV_REPO_DIR:-}" ] || fetch MinusPodJev .jev --depth 1
+[ -n "${CULVERT_REPO_DIR:-}" ] || fetch Culvert .culvert --depth 1
+[ -n "${ADSIEVE_REPO_DIR:-}" ] || fetch AdSieve .adsieve --depth 1

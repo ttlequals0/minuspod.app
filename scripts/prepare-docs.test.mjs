@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { BENCHMARK_PAGES } from '../shared/benchmark-pages.mjs';
-import { archiveDates, archiveIndex, archivePages, listMarkdown, renderPage, rewriteLink, shortTitle, transformMarkdown, sitemapEntry } from './prepare-docs.mjs';
+import { archiveDates, archiveIndex, archivePages, listMarkdown, renderPage, rewriteLink, shortTitle, transformMarkdown, sitemapEntry, pageKey } from './prepare-docs.mjs';
 import { parseVideoTable, videoIndex } from './lib/videos.mjs';
 import { headingSlug, mapSrcset } from './lib/md.mjs';
 
@@ -306,4 +306,20 @@ test('a search title replaces the title tag and leaves the page title alone', ()
   expect(out).toContain('title: "Installation"');
   expect(out).toContain('head:\n  - tag: title\n    content: "How to install MinusPod with Docker"');
   expect(renderPage({ frontmatter: { title: 'Failover', description: 'd', searchTitle: 'Failover: a standby provider' }, body: 'x' })).toContain('content: "Failover: a standby provider | MinusPod"');
+});
+
+test('a MinusPod developer page moves under the developer section', () => {
+  expect(pageKey('admin-dashboard.md')).toBe('developer/admin-dashboard');
+  expect(rewriteLink('admin-dashboard.md', 'culvert.md')).toBe('/developer/admin-dashboard/');
+});
+
+test('a server repo page links to its sibling pages, its images and the rest on GitHub', () => {
+  const assets = new Map();
+  const source = { repo: 'culvert', base: '', pages: { culvert: { 'docs/README.md': { slug: 'developer/culvert' }, 'docs/glossary.md': { slug: 'developer/culvert/glossary' } } }, assets };
+  expect(rewriteLink('glossary.md#relay', 'docs/api.md', source)).toBe('/developer/culvert/glossary/#relay');
+  expect(rewriteLink('README.md', 'docs/api.md', source)).toBe('/developer/culvert/');
+  expect(rewriteLink('status.md', 'docs/api.md', source)).toBe('https://github.com/ttlequals0/Culvert/blob/main/docs/status.md');
+  expect(rewriteLink('../contract/protocol.md', 'docs/api.md', source)).toBe('https://github.com/ttlequals0/Culvert/blob/main/contract/protocol.md');
+  expect(rewriteLink('assets/logo.svg', 'README.md', source)).toBe('/developer/culvert/assets/logo.svg');
+  expect([...assets]).toEqual([['assets/logo.svg', '/developer/culvert/assets/logo.svg']]);
 });
