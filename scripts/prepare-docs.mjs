@@ -37,7 +37,7 @@ const REPOS = {
   ...Object.fromEntries(
     Object.entries(DEVELOPER_REPOS).map(([key, { name }]) => [
       key,
-      { gh: `https://github.com/ttlequals0/${name}`, assetRoot: 'assets/', publicRoot: `/${DEVELOPER_SLUG}/${key}/assets/` },
+      { gh: `https://github.com/ttlequals0/${name}`, assetRoot: '', publicRoot: `/${DEVELOPER_SLUG}/${key}/` },
     ]),
   ),
 };
