@@ -328,8 +328,10 @@ if (isMain(import.meta.url)) {
   const titles = loadSiteTitles(main).docs;
   // shown on the page and listed as lastmod in the sitemap; the Jev clone is depth 1 and has no dates
   const commitDates = lastCommitDates(main, ['docs', ...Object.keys(pages.main)]);
+  // benchmark images the docs pages show; copied once the benchmarks folder is rebuilt
+  const docsAssets = new Map();
   for (const rel of files) {
-    const page = transformMarkdown(readFileSync(join(docsDir, rel), 'utf8'), rel, videos, { ...DOCS, pages });
+    const page = transformMarkdown(readFileSync(join(docsDir, rel), 'utf8'), rel, videos, { ...DOCS, pages, assets: docsAssets });
     page.frontmatter.lastUpdated = commitDates.get(`docs/${rel}`);
     const search = titles[pageKey(rel) || 'index'];
     if (search?.title) page.frontmatter.searchTitle = search.title;
@@ -370,6 +372,7 @@ if (isMain(import.meta.url)) {
       copyAssets(dir, assets);
     }
   }
+  copyAssets(main, docsAssets);
   write(`${ARCHIVE_SLUG}/index.md`, archiveIndex(dates));
 
   // the server repos of the Developer section; depth 1 clones, so no dates

@@ -327,3 +327,10 @@ test('a server repo page links to its sibling pages, its images and the rest on 
     ['docs/images/wf-overview-light.svg', '/developer/culvert/docs/images/wf-overview-light.svg'],
   ]);
 });
+
+test('a docs page shows a benchmark image from the published copy', () => {
+  const assets = new Map();
+  const href = '../benchmarks/llm/results/report_assets/adbench.webp';
+  expect(rewriteLink(href, 'llm-providers.md', { repo: 'main', base: 'docs', pages: { main: {} }, assets })).toBe('/benchmarks/llm/results/report_assets/adbench.webp');
+  expect([...assets]).toEqual([['benchmarks/llm/results/report_assets/adbench.webp', '/benchmarks/llm/results/report_assets/adbench.webp']]);
+});
