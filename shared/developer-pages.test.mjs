@@ -27,6 +27,7 @@ test('the sidebar lists one group per server, then the MinusPod developer pages'
       { label: 'Culvert', items: [{ autogenerate: { directory: 'developer/culvert' } }] },
       { label: 'AdSieve', items: [{ autogenerate: { directory: 'developer/adsieve' } }] },
       { slug: 'developer/admin-dashboard', label: 'Admin dashboard' },
+      { slug: 'developer/admin-dashboard-changelog', label: 'Admin dashboard changelog' },
     ],
   });
 });
