@@ -7,7 +7,7 @@ export const isDeveloperSlug = (slug) => slug === DEVELOPER_SLUG || slug.startsW
 export const audience = (slug) => (isDeveloperSlug(slug) ? 'developer' : 'user');
 
 // MinusPod docs pages (by page key) that are published in the Developer section.
-export const MAIN_DEVELOPER = { 'admin-dashboard': 'Admin dashboard' };
+export const MAIN_DEVELOPER = { 'admin-dashboard': 'Admin dashboard', 'admin-dashboard-changelog': 'Admin dashboard changelog' };
 
 // Server repos published under /developer/<key>/: every docs/*.md but the files in skip, with
 // index as the overview page. The root README is the index because it has the logo; Culvert's
